@@ -1,0 +1,6 @@
+aiogram==3.34.0
+gspread==6.2.1
+anthropic==2.23.0
+PyYAML==6.0.5
+python-dotenv>=1.0
+tzdata

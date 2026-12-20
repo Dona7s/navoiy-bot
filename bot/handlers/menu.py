@@ -1,0 +1,130 @@
+"""Start, til tanlash, menyu va ma'lumot bo'limlari."""
+from aiogram import F, Router
+from aiogram.filters import Command, CommandObject, CommandStart
+from aiogram.fsm.context import FSMContext
+from aiogram.types import CallbackQuery, Message
+
+from .. import keyboards as kb
+from ..common import user_lang
+from ..content import Content
+from ..storage import UserPrefs
+from ..texts import LANGS, all_variants, t
+from .form import start_form
+
+router = Router(name="menu")
+router.message.filter(F.chat.type == "private")
+
+
+async def show_menu(message: Message, lang: str, content: Content, greet: bool = True) -> None:
+    text = t("welcome", lang, school=content.school_name(lang)) if greet else t("menu_hint", lang)
+    await message.answer(text, reply_markup=kb.main_menu(lang))
+
+
+@router.message(CommandStart())
+async def cmd_start(message: Message, command: CommandObject, state: FSMContext,
+                    prefs: UserPrefs, content: Content, **data) -> None:
+    await state.clear()
+    payload = (command.args or "").strip()
+    lang = user_lang(message.from_user, prefs)
+    # Kanal postlaridagi havola: t.me/<bot>?start=enroll yoki ?start=teacher
+    if payload in ("enroll", "teacher") and prefs.get_lang(message.from_user.id):
+        await start_form(message, state, "parent" if payload == "enroll" else "teacher", lang)
+        return
+    if payload in ("enroll", "teacher"):
+        await state.update_data(pending=payload)
+    if not prefs.get_lang(message.from_user.id):
+        await message.answer(t("choose_lang", lang), reply_markup=kb.lang_kb())
+        return
+    await show_menu(message, lang, content)
+
+
+@router.message(Command("menu"))
+async def cmd_menu(message: Message, state: FSMContext, prefs: UserPrefs, content: Content) -> None:
+    await state.clear()
+    await show_menu(message, user_lang(message.from_user, prefs), content, greet=False)
+
+
+@router.message(Command("lang"))
+@router.message(F.text.in_(all_variants("btn_lang")))
+async def ask_lang(message: Message, prefs: UserPrefs) -> None:
+    await message.answer(t("choose_lang", user_lang(message.from_user, prefs)), reply_markup=kb.lang_kb())
+
+
+@router.callback_query(F.data.startswith("lang:"))
+async def set_lang(cb: CallbackQuery, state: FSMContext, prefs: UserPrefs, content: Content) -> None:
+    lang = cb.data.split(":", 1)[1]
+    if lang not in LANGS:
+        await cb.answer()
+        return
+    prefs.set_lang(cb.from_user.id, lang)
+    await cb.answer("✅")
+    await cb.message.delete()
+    pending = (await state.get_data()).get("pending")
+    await show_menu(cb.message, lang, content)
+    if pending:
+        await start_form(cb.message, state, "parent" if pending == "enroll" else "teacher", lang)
+
+
+@router.message(F.text.in_(all_variants("btn_about")))
+async def about(message: Message, prefs: UserPrefs, content: Content) -> None:
+    lang = user_lang(message.from_user, prefs)
+    await message.answer(content.text("about", lang), reply_markup=kb.enroll_inline(lang))
+
+
+@router.message(F.text.in_(all_variants("btn_courses")))
+async def courses(message: Message, prefs: UserPrefs, content: Content) -> None:
+    lang = user_lang(message.from_user, prefs)
+    await message.answer(content.text("courses", lang), reply_markup=kb.enroll_inline(lang))
+
+
+@router.message(F.text.in_(all_variants("btn_prices")))
+async def prices(message: Message, prefs: UserPrefs, content: Content) -> None:
+    lang = user_lang(message.from_user, prefs)
+    await message.answer(content.text("prices", lang), reply_markup=kb.enroll_inline(lang))
+
+
+@router.message(F.text.in_(all_variants("btn_contact")))
+async def contact(message: Message, prefs: UserPrefs, content: Content) -> None:
+    lang = user_lang(message.from_user, prefs)
+    await message.answer(t("contact_info", lang, address=content.address(lang), phone=content.phone,
+                           email=content.email, channel=content.channel_url))
+
+
+@router.message(F.text.in_(all_variants("btn_channel")))
+async def channel(message: Message, prefs: UserPrefs, content: Content) -> None:
+    lang = user_lang(message.from_user, prefs)
+    await message.answer(t("channel_text", lang, url=content.channel_url),
+                         reply_markup=kb.channel_inline(lang, content.channel_url))
+
+
+@router.message(F.text.in_(all_variants("btn_faq")))
+async def faq_list(message: Message, prefs: UserPrefs, content: Content) -> None:
+    lang = user_lang(message.from_user, prefs)
+    await message.answer(t("faq_title", lang), reply_markup=kb.faq_kb(content, lang))
+
+
+@router.callback_query(F.data.startswith("faq:"))
+async def faq_answer(cb: CallbackQuery, prefs: UserPrefs, content: Content) -> None:
+    lang = user_lang(cb.from_user, prefs)
+    i = int(cb.data.split(":", 1)[1])
+    await cb.answer()
+    if 0 <= i < len(content.faq):
+        await cb.message.answer(f"❓ {content.faq_question(i, lang)}\n\n{content.faq_answer(i, lang)}")
+
+
+@router.message(F.text.in_(all_variants("btn_enroll")))
+@router.message(Command("enroll"))
+async def enroll(message: Message, state: FSMContext, prefs: UserPrefs) -> None:
+    await start_form(message, state, "parent", user_lang(message.from_user, prefs))
+
+
+@router.message(F.text.in_(all_variants("btn_teacher")))
+@router.message(Command("teacher"))
+async def teacher(message: Message, state: FSMContext, prefs: UserPrefs) -> None:
+    await start_form(message, state, "teacher", user_lang(message.from_user, prefs))
+
+
+@router.callback_query(F.data == "start:parent")
+async def enroll_cb(cb: CallbackQuery, state: FSMContext, prefs: UserPrefs) -> None:
+    await cb.answer()
+    await start_form(cb.message, state, "parent", user_lang(cb.from_user, prefs))

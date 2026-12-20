@@ -1,0 +1,55 @@
+"""Botni ishga tushirish:  python -m bot.main"""
+import asyncio
+import logging
+
+from aiogram import Bot, Dispatcher
+from aiogram.fsm.storage.memory import MemoryStorage
+from aiogram.types import BotCommand
+
+from .ai import AIHelper
+from .config import load_config
+from .content import Content
+from .handlers import chat, form, menu
+from .storage import Storage, UserPrefs
+
+COMMANDS = {
+    "uz": [("start", "Boshlash"), ("menu", "Menyu"), ("enroll", "Farzandni yozdirish"),
+           ("teacher", "Pedagog bo'lish"), ("lang", "Tilni o'zgartirish"), ("privacy", "Maxfiylik")],
+    "ru": [("start", "Начать"), ("menu", "Меню"), ("enroll", "Записать ребёнка"),
+           ("teacher", "Стать педагогом"), ("lang", "Сменить язык"), ("privacy", "Конфиденциальность")],
+    "de": [("start", "Start"), ("menu", "Menü"), ("enroll", "Kind anmelden"),
+           ("teacher", "Lehrkraft werden"), ("lang", "Sprache ändern"), ("privacy", "Datenschutz")],
+}
+
+
+def build_dispatcher(config, content, storage, prefs, ai) -> Dispatcher:
+    # Bu obyektlar handler funksiyalariga nomi bo'yicha uzatiladi (config, content, db, prefs, ai)
+    dp = Dispatcher(storage=MemoryStorage(), config=config, content=content, db=storage, prefs=prefs, ai=ai)
+    dp.include_router(form.router)   # anketa birinchi: anketa paytidagi javoblar menyuga ketmasin
+    dp.include_router(menu.router)
+    dp.include_router(chat.router)
+    return dp
+
+
+async def main() -> None:
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
+    config = load_config()
+    content = Content(config.content_path)
+    storage = Storage(config.data_dir, config.google_sheet_id, config.google_credentials)
+    prefs = UserPrefs(config.data_dir)
+    ai = AIHelper(config.anthropic_api_key, config.ai_model, content, config.ai_daily_limit) if config.ai_enabled else None
+    logging.info("AI: %s | Google Sheets: %s | Admin guruh: %s",
+                 "yoqilgan" if ai else "o'chiq", "ha" if storage.sheets_ok else "yo'q",
+                 config.admin_chat_id or "sozlanmagan")
+
+    bot = Bot(config.bot_token)
+    for lang, cmds in COMMANDS.items():
+        await bot.set_my_commands([BotCommand(command=c, description=d) for c, d in cmds],
+                                  language_code=None if lang == "uz" else lang)
+    dp = build_dispatcher(config, content, storage, prefs, ai)
+    await bot.delete_webhook(drop_pending_updates=False)
+    await dp.start_polling(bot, allowed_updates=dp.resolve_used_update_types())
+
+
+if __name__ == "__main__":
+    asyncio.run(main())

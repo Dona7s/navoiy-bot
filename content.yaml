@@ -1,0 +1,237 @@
+# =====================================================================
+#  NAVOI ZENTRUM BERLIN — BOT MA'LUMOTLARI
+#  Bu faylni o'zingiz tahrirlashingiz mumkin (kod bilmasdan).
+#  Qoidalar:
+#   * Har bir matn 3 tilda: uz (o'zbekcha), ru (ruscha), de (nemischa).
+#   * Qo'shtirnoq " " ichidagi matnni o'zgartiring, chap tomondagi
+#     kalit so'zlarni (masalan  question:  answer:) o'zgartirmang.
+#   * Bo'sh joylar (indent) muhim — qatorlar boshidagi bo'shliqni saqlang.
+#   * [TAXMINIY] deb belgilangan joylar — keyin aniq ma'lumot bilan almashtiring.
+#  Saqlagandan keyin botni qayta ishga tushiring (Railway'da "Redeploy").
+# =====================================================================
+
+school:
+  name:
+    uz: "Alisher Navoiy nomidagi ta'lim va madaniyat markazi (Navoi Zentrum Berlin)"
+    ru: "Центр образования и культуры имени Алишера Навои (Navoi Zentrum Berlin)"
+    de: "Alisher-Navoi-Zentrum für Bildung und Kultur (Navoi Zentrum Berlin)"
+  # [TAXMINIY] — aniq manzil, telefon va linklarni yozing
+  address:
+    uz: "Berlin (aniq manzil tez orada e'lon qilinadi)"
+    ru: "Берлин (точный адрес скоро сообщим)"
+    de: "Berlin (genaue Adresse folgt in Kürze)"
+  phone: "+49 000 0000000"
+  email: "info@navoi-zentrum.de"
+  channel_url: "https://t.me/navoi_zentrum_berlin"
+  instagram_url: ""
+  website_url: ""
+
+# Qisqa ma'lumot — "Biz haqimizda" tugmasi
+about:
+  uz: |
+    🏛 Alisher Navoiy nomidagi ta'lim va madaniyat markazi — Berlinda joylashgan.
+    Germaniyada o'sayotgan bolalarga o'zbek tili, adabiyoti va madaniyatini o'rgatamiz.
+
+    👧👦 Yosh: 6 yoshdan 15 yoshgacha
+    📊 Darajalar: boshlang'ich, o'rta, yuqori
+    🏫 Darslar: Berlinda, oflayn (onlayn darslar rejalashtirilmoqda)
+
+    Maqsadimiz — bolalarimiz ona tilini yo'qotmasin, o'zbek madaniyatini sevib o'ssin.
+  ru: |
+    🏛 Центр образования и культуры имени Алишера Навои находится в Берлине.
+    Мы обучаем детей, растущих в Германии, узбекскому языку, литературе и культуре.
+
+    👧👦 Возраст: от 6 до 15 лет
+    📊 Уровни: начальный, средний, продвинутый
+    🏫 Занятия: в Берлине, офлайн (онлайн-занятия планируются)
+
+    Наша цель — чтобы дети сохранили родной язык и любили узбекскую культуру.
+  de: |
+    🏛 Das Alisher-Navoi-Zentrum für Bildung und Kultur befindet sich in Berlin.
+    Wir unterrichten Kinder, die in Deutschland aufwachsen, in usbekischer Sprache, Literatur und Kultur.
+
+    👧👦 Alter: 6 bis 15 Jahre
+    📊 Niveaus: Anfänger, Mittelstufe, Fortgeschrittene
+    🏫 Unterricht: in Berlin, vor Ort (Online-Unterricht ist in Planung)
+
+    Unser Ziel: Kinder sollen ihre Muttersprache bewahren und die usbekische Kultur lieben lernen.
+
+# Kurslar — "Kurslar" tugmasi
+courses:
+  uz: |
+    📚 Kurslarimiz
+
+    🔹 Boshlang'ich daraja — o'zbek tilini endi o'rganayotgan yoki juda kam biladigan bolalar uchun. Alifbo, oddiy so'zlar, so'zlashuv, qo'shiq va o'yinlar.
+    🔹 O'rta daraja — gapira oladigan, lekin o'qish-yozishni rivojlantirish kerak bo'lgan bolalar uchun.
+    🔹 Yuqori daraja — erkin gapiradigan bolalar uchun: adabiyot, Navoiy she'rlari, ijodiy yozish, madaniyat.
+
+    👥 Guruhlar yosh bo'yicha: 6–8, 9–11, 12–15 yosh
+    ⏱ Dars davomiyligi: 90 daqiqa, haftada 1 marta [TAXMINIY]
+    🧑‍🤝‍🧑 Guruhda: 6–10 bola [TAXMINIY]
+
+    Yozilish uchun «📝 Farzandimni yozdirish» tugmasini bosing.
+  ru: |
+    📚 Наши курсы
+
+    🔹 Начальный уровень — для детей, которые только начинают учить узбекский или знают очень мало. Алфавит, простые слова, разговор, песни и игры.
+    🔹 Средний уровень — для детей, которые говорят, но нужно развивать чтение и письмо.
+    🔹 Продвинутый уровень — для детей, свободно говорящих: литература, стихи Навои, творческое письмо, культура.
+
+    👥 Группы по возрасту: 6–8, 9–11, 12–15 лет
+    ⏱ Длительность: 90 минут, 1 раз в неделю [ПРИМЕРНО]
+    🧑‍🤝‍🧑 В группе: 6–10 детей [ПРИМЕРНО]
+
+    Чтобы записаться, нажмите «📝 Записать ребёнка».
+  de: |
+    📚 Unsere Kurse
+
+    🔹 Anfänger — für Kinder, die gerade mit Usbekisch beginnen oder nur sehr wenig können. Alphabet, einfache Wörter, Sprechen, Lieder und Spiele.
+    🔹 Mittelstufe — für Kinder, die sprechen können, aber Lesen und Schreiben verbessern sollen.
+    🔹 Fortgeschrittene — für Kinder, die fließend sprechen: Literatur, Gedichte von Navoi, kreatives Schreiben, Kultur.
+
+    👥 Altersgruppen: 6–8, 9–11, 12–15 Jahre
+    ⏱ Dauer: 90 Minuten, 1× pro Woche [VORLÄUFIG]
+    🧑‍🤝‍🧑 Gruppengröße: 6–10 Kinder [VORLÄUFIG]
+
+    Zur Anmeldung tippen Sie auf «📝 Kind anmelden».
+
+# Narxlar — "Narxlar" tugmasi.  [TAXMINIY] — barcha narxlar vaqtinchalik!
+prices:
+  uz: |
+    💶 Narxlar [TAXMINIY]
+
+    • Oflayn guruh darsi (Berlin): oyiga 60 €  (oyiga 4 dars)
+    • Onlayn guruh darsi: oyiga 45 € (rejalashtirilmoqda)
+    • Birinchi sinov darsi: BEPUL 🎁
+    • Aka-uka / opa-singillar uchun: ikkinchi farzandga 10% chegirma
+    • Dars materiallari narxga kiritilgan
+
+    Aniq narx va to'lov tartibi haqida administrator siz bilan bog'lanadi.
+  ru: |
+    💶 Цены [ПРИМЕРНО]
+
+    • Офлайн-группа (Берлин): 60 € в месяц (4 занятия)
+    • Онлайн-группа: 45 € в месяц (планируется)
+    • Первое пробное занятие: БЕСПЛАТНО 🎁
+    • Для братьев и сестёр: скидка 10% на второго ребёнка
+    • Учебные материалы включены в стоимость
+
+    Точную цену и порядок оплаты вам сообщит администратор.
+  de: |
+    💶 Preise [VORLÄUFIG]
+
+    • Gruppenunterricht vor Ort (Berlin): 60 € pro Monat (4 Stunden)
+    • Online-Gruppe: 45 € pro Monat (in Planung)
+    • Erste Probestunde: KOSTENLOS 🎁
+    • Geschwisterrabatt: 10 % für das zweite Kind
+    • Unterrichtsmaterial ist inklusive
+
+    Genaue Preise und Zahlungsweise teilt Ihnen unsere Verwaltung mit.
+
+# Ko'p so'raladigan savollar (FAQ). Yangi savol qo'shish uchun
+# bitta blokni nusxa ko'chirib, pastga qo'shing.
+faq:
+  - question:
+      uz: "Farzandim o'zbekcha umuman bilmaydi. Qabul qilasizlarmi?"
+      ru: "Ребёнок совсем не знает узбекский. Примете?"
+      de: "Mein Kind spricht gar kein Usbekisch. Kann es trotzdem teilnehmen?"
+    answer:
+      uz: "Albatta! Boshlang'ich guruh aynan noldan boshlaydigan bolalar uchun. O'yin, qo'shiq va rasmlar orqali o'rgatamiz."
+      ru: "Конечно! Начальная группа как раз для детей, начинающих с нуля. Учим через игры, песни и картинки."
+      de: "Natürlich! Die Anfängergruppe ist genau für Kinder ohne Vorkenntnisse. Wir lernen mit Spielen, Liedern und Bildern."
+  - question:
+      uz: "Qaysi yoshdagi bolalar qabul qilinadi?"
+      ru: "Детей какого возраста вы принимаете?"
+      de: "Welche Altersgruppen nehmen Sie auf?"
+    answer:
+      uz: "6 yoshdan 15 yoshgacha. Guruhlar yosh bo'yicha: 6–8, 9–11 va 12–15 yosh."
+      ru: "От 6 до 15 лет. Группы по возрасту: 6–8, 9–11 и 12–15 лет."
+      de: "Von 6 bis 15 Jahren. Gruppen: 6–8, 9–11 und 12–15 Jahre."
+  - question:
+      uz: "Darslar qayerda o'tadi? Onlayn bormi?"
+      ru: "Где проходят занятия? Есть онлайн?"
+      de: "Wo findet der Unterricht statt? Gibt es Online-Kurse?"
+    answer:
+      uz: "Darslar Berlinda, oflayn o'tadi. Germaniyaning boshqa shaharlaridagi oilalar uchun onlayn darslarni rejalashtirmoqdamiz — anketada «Onlayn»ni tanlasangiz, ochilganda sizga birinchi xabar beramiz."
+      ru: "Занятия проходят в Берлине, офлайн. Для семей из других городов Германии планируем онлайн-занятия — выберите «Онлайн» в анкете, и мы сообщим вам первыми."
+      de: "Der Unterricht findet vor Ort in Berlin statt. Für Familien aus anderen Städten planen wir Online-Kurse — wählen Sie im Formular «Online», dann informieren wir Sie zuerst."
+  - question:
+      uz: "Darslar qachon bo'ladi?"
+      ru: "Когда проходят занятия?"
+      de: "Wann ist der Unterricht?"
+    answer:
+      uz: "Asosan dam olish kunlari (shanba yoki yakshanba) [TAXMINIY]. Aniq jadval guruh yig'ilganda ma'lum qilinadi. Anketada sizga qulay vaqtni belgilashingiz mumkin."
+      ru: "В основном по выходным (суббота или воскресенье) [ПРИМЕРНО]. Точное расписание сообщим, когда соберётся группа. В анкете можно указать удобное время."
+      de: "Hauptsächlich am Wochenende (Samstag oder Sonntag) [VORLÄUFIG]. Den genauen Stundenplan geben wir bekannt, sobald die Gruppe steht. Im Formular können Sie Ihre Wunschzeit angeben."
+  - question:
+      uz: "Narxi qancha?"
+      ru: "Сколько стоит?"
+      de: "Was kostet der Kurs?"
+    answer:
+      uz: "Taxminan oyiga 60 € (oflayn, 4 dars). Birinchi sinov darsi bepul. Ikkinchi farzandga 10% chegirma. [TAXMINIY]"
+      ru: "Примерно 60 € в месяц (офлайн, 4 занятия). Первое пробное занятие бесплатно. Скидка 10% на второго ребёнка. [ПРИМЕРНО]"
+      de: "Ca. 60 € pro Monat (vor Ort, 4 Stunden). Die erste Probestunde ist kostenlos. 10 % Geschwisterrabatt. [VORLÄUFIG]"
+  - question:
+      uz: "Sinov darsi bormi?"
+      ru: "Есть пробное занятие?"
+      de: "Gibt es eine Probestunde?"
+    answer:
+      uz: "Ha, birinchi dars bepul. Anketani to'ldiring — administrator siz bilan bog'lanib, sinov darsiga taklif qiladi."
+      ru: "Да, первое занятие бесплатное. Заполните анкету — администратор свяжется с вами и пригласит на пробный урок."
+      de: "Ja, die erste Stunde ist kostenlos. Füllen Sie das Formular aus — wir melden uns und laden Sie zur Probestunde ein."
+  - question:
+      uz: "Farzandimning darajasini qanday aniqlaysiz?"
+      ru: "Как вы определяете уровень ребёнка?"
+      de: "Wie wird das Niveau meines Kindes festgestellt?"
+    answer:
+      uz: "Birinchi darsda o'qituvchi bola bilan qisqa suhbat qiladi va mos guruhni tavsiya qiladi. Anketadagi sizning javobingiz ham yordam beradi."
+      ru: "На первом занятии преподаватель коротко побеседует с ребёнком и порекомендует подходящую группу. Ваш ответ в анкете тоже поможет."
+      de: "In der ersten Stunde führt die Lehrkraft ein kurzes Gespräch mit dem Kind und empfiehlt die passende Gruppe. Ihre Angaben im Formular helfen dabei."
+  - question:
+      uz: "Faqat o'zbek oilalari uchunmi?"
+      ru: "Только для узбекских семей?"
+      de: "Ist der Kurs nur für usbekische Familien?"
+    answer:
+      uz: "Yo'q, o'zbek tili va madaniyatiga qiziqqan barcha bolalar xush kelibsiz — aralash oilalar va boshqa millat vakillari ham."
+      ru: "Нет, мы рады всем детям, которым интересен узбекский язык и культура — смешанным семьям и детям других национальностей тоже."
+      de: "Nein, alle Kinder, die sich für usbekische Sprache und Kultur interessieren, sind willkommen — auch aus gemischten Familien und anderen Herkunftsländern."
+  - question:
+      uz: "Darslar qaysi tilda tushuntiriladi?"
+      ru: "На каком языке объясняют материал?"
+      de: "In welcher Sprache wird unterrichtet?"
+    answer:
+      uz: "Asosan o'zbek tilida. Boshlang'ich guruhlarda kerak bo'lsa nemis yoki rus tilida ham tushuntiriladi."
+      ru: "В основном на узбекском. В начальных группах при необходимости объясняем на немецком или русском."
+      de: "Hauptsächlich auf Usbekisch. In Anfängergruppen erklären wir bei Bedarf auch auf Deutsch oder Russisch."
+  - question:
+      uz: "Darslardan tashqari tadbirlar bormi?"
+      ru: "Есть ли мероприятия кроме занятий?"
+      de: "Gibt es Veranstaltungen außerhalb des Unterrichts?"
+    answer:
+      uz: "Ha! Navro'z, Mustaqillik kuni, Navoiy kunlari kabi bayramlar, she'r kechalari, oilaviy uchrashuvlar o'tkazishni rejalashtirganmiz. Yangiliklar Telegram kanalimizda."
+      ru: "Да! Планируем праздники — Навруз, День независимости, дни Навои, поэтические вечера и семейные встречи. Новости — в нашем Telegram-канале."
+      de: "Ja! Geplant sind Feste wie Nouruz, der Unabhängigkeitstag, Navoi-Tage, Gedichtabende und Familientreffen. Neuigkeiten gibt es in unserem Telegram-Kanal."
+  - question:
+      uz: "Qanday qilib yozilaman?"
+      ru: "Как записаться?"
+      de: "Wie melde ich mein Kind an?"
+    answer:
+      uz: "«📝 Farzandimni yozdirish» tugmasini bosing va 2–3 daqiqalik anketani to'ldiring. Administrator siz bilan bog'lanadi."
+      ru: "Нажмите «📝 Записать ребёнка» и заполните анкету (2–3 минуты). Администратор свяжется с вами."
+      de: "Tippen Sie auf «📝 Kind anmelden» und füllen Sie das Formular aus (2–3 Minuten). Wir melden uns bei Ihnen."
+  - question:
+      uz: "Siz bilan o'qituvchi bo'lib ishlasam bo'ladimi?"
+      ru: "Можно ли у вас работать преподавателем?"
+      de: "Kann ich bei Ihnen als Lehrkraft arbeiten?"
+    answer:
+      uz: "Ha, biz pedagoglarni izlayapmiz! «👩‍🏫 Pedagog bo'lish» tugmasini bosib arizangizni qoldiring."
+      ru: "Да, мы ищем педагогов! Нажмите «👩‍🏫 Стать педагогом» и оставьте заявку."
+      de: "Ja, wir suchen Lehrkräfte! Tippen Sie auf «👩‍🏫 Lehrkraft werden» und senden Sie Ihre Bewerbung."
+
+# AI uchun qo'shimcha ma'lumot (faqat AI o'qiydi, foydalanuvchiga to'g'ridan-to'g'ri ko'rinmaydi).
+# Bu yerga AI bilishi kerak bo'lgan har qanday faktni yozing (o'zbekcha yetarli).
+ai_notes: |
+  - Narxlar hozircha taxminiy; aniq narxni administrator aytadi.
+  - Markaz yangi ochilmoqda, guruhlar shakllantirilmoqda.
+  - To'lov usullari: bank o'tkazmasi (Überweisung) [TAXMINIY].
+  - Bola darsga birinchi marta ota-onasi bilan kelishi mumkin.

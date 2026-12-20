@@ -1,0 +1,90 @@
+from aiogram.types import (
+    InlineKeyboardButton,
+    InlineKeyboardMarkup,
+    KeyboardButton,
+    ReplyKeyboardMarkup,
+)
+
+from .content import Content
+from .forms import Step
+from .texts import t
+
+
+def lang_kb() -> InlineKeyboardMarkup:
+    return InlineKeyboardMarkup(inline_keyboard=[[
+        InlineKeyboardButton(text="🇺🇿 O'zbekcha", callback_data="lang:uz"),
+        InlineKeyboardButton(text="🇷🇺 Русский", callback_data="lang:ru"),
+        InlineKeyboardButton(text="🇩🇪 Deutsch", callback_data="lang:de"),
+    ]])
+
+
+def main_menu(lang: str) -> ReplyKeyboardMarkup:
+    b = lambda key: KeyboardButton(text=t(key, lang))  # noqa: E731
+    return ReplyKeyboardMarkup(
+        keyboard=[
+            [b("btn_enroll"), b("btn_teacher")],
+            [b("btn_courses"), b("btn_prices")],
+            [b("btn_faq"), b("btn_about")],
+            [b("btn_contact"), b("btn_channel")],
+            [b("btn_human"), b("btn_lang")],
+        ],
+        resize_keyboard=True,
+        input_field_placeholder="✍️",
+    )
+
+
+def faq_kb(content: Content, lang: str) -> InlineKeyboardMarkup:
+    rows = [
+        [InlineKeyboardButton(text=content.faq_question(i, lang)[:60], callback_data=f"faq:{i}")]
+        for i in range(len(content.faq))
+    ]
+    return InlineKeyboardMarkup(inline_keyboard=rows)
+
+
+def enroll_inline(lang: str) -> InlineKeyboardMarkup:
+    return InlineKeyboardMarkup(inline_keyboard=[[
+        InlineKeyboardButton(text=t("btn_enroll", lang), callback_data="start:parent")
+    ]])
+
+
+def channel_inline(lang: str, url: str) -> InlineKeyboardMarkup | None:
+    if not url.startswith("http"):
+        return None
+    return InlineKeyboardMarkup(inline_keyboard=[[InlineKeyboardButton(text=t("btn_channel", lang), url=url)]])
+
+
+def step_kb(step: Step, lang: str) -> ReplyKeyboardMarkup:
+    rows: list[list[KeyboardButton]] = []
+    if step.kind == "phone":
+        rows.append([KeyboardButton(text=t("btn_share_phone", lang), request_contact=True)])
+    elif step.kind == "age":
+        rows.append([KeyboardButton(text=str(a)) for a in range(6, 11)])
+        rows.append([KeyboardButton(text=str(a)) for a in range(11, 16)])
+    elif step.kind == "choice":
+        labels = [labels.get(lang) or labels["uz"] for _, labels in step.options]
+        for i in range(0, len(labels), 2):
+            rows.append([KeyboardButton(text=x) for x in labels[i:i + 2]])
+    bottom = [KeyboardButton(text=t("btn_cancel", lang))]
+    if step.optional:
+        bottom.insert(0, KeyboardButton(text=t("btn_skip", lang)))
+    rows.append(bottom)
+    return ReplyKeyboardMarkup(keyboard=rows, resize_keyboard=True, one_time_keyboard=False)
+
+
+def two_buttons(lang: str, first: str, second: str) -> ReplyKeyboardMarkup:
+    return ReplyKeyboardMarkup(
+        keyboard=[[KeyboardButton(text=t(first, lang)), KeyboardButton(text=t(second, lang))]],
+        resize_keyboard=True,
+    )
+
+
+def add_child_inline(lang: str) -> InlineKeyboardMarkup:
+    return InlineKeyboardMarkup(inline_keyboard=[[
+        InlineKeyboardButton(text=t("btn_add_child", lang), callback_data="addchild")
+    ]])
+
+
+def privacy_inline(lang: str) -> InlineKeyboardMarkup:
+    return InlineKeyboardMarkup(inline_keyboard=[[
+        InlineKeyboardButton(text=t("btn_delete_data", lang), callback_data="privacy:delete")
+    ]])

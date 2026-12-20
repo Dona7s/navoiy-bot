@@ -1,0 +1,223 @@
+"""Bot interfeysi matnlari (3 tilda).
+
+Kurs, narx va FAQ ma'lumotlari bu yerda emas — ular `content.yaml` faylida.
+"""
+
+LANGS = ("uz", "ru", "de")
+DEFAULT_LANG = "uz"
+
+T: dict[str, dict[str, str]] = {
+    # ---------- Umumiy ----------
+    "choose_lang": {
+        "uz": "Tilni tanlang / Выберите язык / Sprache wählen:",
+        "ru": "Tilni tanlang / Выберите язык / Sprache wählen:",
+        "de": "Tilni tanlang / Выберите язык / Sprache wählen:",
+    },
+    "welcome": {
+        "uz": "Assalomu alaykum! 👋\n{school} botiga xush kelibsiz.\n\n"
+              "Bu yerda kurslar, narxlar haqida bilib olishingiz, farzandingizni darsga yozdirishingiz "
+              "yoki pedagog sifatida ariza qoldirishingiz mumkin.\n\n"
+              "Savolingiz bo'lsa — shunchaki yozing, javob beraman. 😊",
+        "ru": "Здравствуйте! 👋\nДобро пожаловать в бот: {school}.\n\n"
+              "Здесь можно узнать о курсах и ценах, записать ребёнка на занятия "
+              "или оставить заявку педагога.\n\n"
+              "Есть вопрос — просто напишите, я отвечу. 😊",
+        "de": "Herzlich willkommen! 👋\nDies ist der Bot von: {school}.\n\n"
+              "Hier erfahren Sie alles über Kurse und Preise, können Ihr Kind anmelden "
+              "oder sich als Lehrkraft bewerben.\n\n"
+              "Haben Sie eine Frage? Schreiben Sie einfach — ich antworte. 😊",
+    },
+    "menu_hint": {
+        "uz": "Quyidagi menyudan tanlang yoki savolingizni yozing 👇",
+        "ru": "Выберите пункт меню или напишите вопрос 👇",
+        "de": "Wählen Sie im Menü oder schreiben Sie Ihre Frage 👇",
+    },
+    # ---------- Menyu tugmalari ----------
+    "btn_about": {"uz": "🏛 Biz haqimizda", "ru": "🏛 О нас", "de": "🏛 Über uns"},
+    "btn_courses": {"uz": "📚 Kurslar", "ru": "📚 Курсы", "de": "📚 Kurse"},
+    "btn_prices": {"uz": "💶 Narxlar", "ru": "💶 Цены", "de": "💶 Preise"},
+    "btn_faq": {"uz": "❓ Savol-javoblar", "ru": "❓ Вопросы и ответы", "de": "❓ Häufige Fragen"},
+    "btn_enroll": {"uz": "📝 Farzandimni yozdirish", "ru": "📝 Записать ребёнка", "de": "📝 Kind anmelden"},
+    "btn_teacher": {"uz": "👩‍🏫 Pedagog bo'lish", "ru": "👩‍🏫 Стать педагогом", "de": "👩‍🏫 Lehrkraft werden"},
+    "btn_contact": {"uz": "📞 Aloqa", "ru": "📞 Контакты", "de": "📞 Kontakt"},
+    "btn_human": {"uz": "💬 Administratorga yozish", "ru": "💬 Написать администратору", "de": "💬 Verwaltung schreiben"},
+    "btn_channel": {"uz": "📢 Telegram kanalimiz", "ru": "📢 Наш Telegram-канал", "de": "📢 Unser Telegram-Kanal"},
+    "btn_lang": {"uz": "🌐 Til", "ru": "🌐 Язык", "de": "🌐 Sprache"},
+    "btn_cancel": {"uz": "❌ Bekor qilish", "ru": "❌ Отмена", "de": "❌ Abbrechen"},
+    "btn_skip": {"uz": "⏭ O'tkazib yuborish", "ru": "⏭ Пропустить", "de": "⏭ Überspringen"},
+    "btn_share_phone": {"uz": "📱 Raqamimni yuborish", "ru": "📱 Отправить мой номер", "de": "📱 Meine Nummer senden"},
+    "btn_back_menu": {"uz": "⬅️ Menyu", "ru": "⬅️ Меню", "de": "⬅️ Menü"},
+    # ---------- Ma'lumot ----------
+    "contact_info": {
+        "uz": "📍 Manzil: {address}\n📞 Telefon: {phone}\n✉️ Email: {email}\n📢 Kanal: {channel}",
+        "ru": "📍 Адрес: {address}\n📞 Телефон: {phone}\n✉️ Email: {email}\n📢 Канал: {channel}",
+        "de": "📍 Adresse: {address}\n📞 Telefon: {phone}\n✉️ E-Mail: {email}\n📢 Kanal: {channel}",
+    },
+    "channel_text": {
+        "uz": "📢 Telegram kanalimizga obuna bo'ling — maqolalar, yangiliklar, tadbirlar va foydali ma'lumotlar:\n{url}",
+        "ru": "📢 Подпишитесь на наш Telegram-канал — статьи, новости, мероприятия и полезное:\n{url}",
+        "de": "📢 Abonnieren Sie unseren Telegram-Kanal — Artikel, Neuigkeiten, Veranstaltungen:\n{url}",
+    },
+    "faq_title": {
+        "uz": "❓ Ko'p so'raladigan savollar. Savolni tanlang:",
+        "ru": "❓ Частые вопросы. Выберите вопрос:",
+        "de": "❓ Häufige Fragen. Bitte wählen:",
+    },
+    "faq_more": {
+        "uz": "Boshqa savolingiz bo'lsa — shunchaki yozing.",
+        "ru": "Если есть другой вопрос — просто напишите.",
+        "de": "Haben Sie eine andere Frage? Schreiben Sie einfach.",
+    },
+    "after_info_enroll": {
+        "uz": "Farzandingizni yozdirmoqchimisiz?",
+        "ru": "Хотите записать ребёнка?",
+        "de": "Möchten Sie Ihr Kind anmelden?",
+    },
+    # ---------- Anketalar: umumiy ----------
+    "form_parent_intro": {
+        "uz": "📝 Ajoyib! Bir necha savol beraman (2–3 daqiqa). Istalgan vaqtda «❌ Bekor qilish» tugmasini bosishingiz mumkin.",
+        "ru": "📝 Отлично! Задам несколько вопросов (2–3 минуты). В любой момент можно нажать «❌ Отмена».",
+        "de": "📝 Prima! Ich stelle Ihnen ein paar Fragen (2–3 Minuten). Sie können jederzeit «❌ Abbrechen» tippen.",
+    },
+    "form_teacher_intro": {
+        "uz": "👩‍🏫 Rahmat, pedagoglarni izlayapmiz! Bir necha savol beraman (3–4 daqiqa).",
+        "ru": "👩‍🏫 Спасибо, мы ищем педагогов! Задам несколько вопросов (3–4 минуты).",
+        "de": "👩‍🏫 Danke, wir suchen Lehrkräfte! Ich stelle Ihnen ein paar Fragen (3–4 Minuten).",
+    },
+    "form_cancelled": {
+        "uz": "Anketa bekor qilindi. Istalgan vaqtda qaytadan boshlashingiz mumkin.",
+        "ru": "Анкета отменена. Можно начать заново в любое время.",
+        "de": "Formular abgebrochen. Sie können jederzeit neu beginnen.",
+    },
+    "form_bad_input": {
+        "uz": "Iltimos, quyidagi tugmalardan birini tanlang 👇",
+        "ru": "Пожалуйста, выберите один из вариантов ниже 👇",
+        "de": "Bitte wählen Sie eine der Optionen unten 👇",
+    },
+    "form_bad_phone": {
+        "uz": "Telefon raqami noto'g'ri ko'rinadi. Masalan: +49 151 12345678 yoki «📱 Raqamimni yuborish» tugmasini bosing.",
+        "ru": "Номер выглядит неверно. Пример: +49 151 12345678 или нажмите «📱 Отправить мой номер».",
+        "de": "Die Nummer scheint ungültig. Beispiel: +49 151 12345678 oder tippen Sie «📱 Meine Nummer senden».",
+    },
+    "form_bad_email": {
+        "uz": "Email noto'g'ri ko'rinadi. Masalan: ism@gmail.com",
+        "ru": "Email выглядит неверно. Пример: name@gmail.com",
+        "de": "Die E-Mail-Adresse scheint ungültig. Beispiel: name@gmail.com",
+    },
+    "form_bad_age": {
+        "uz": "Iltimos, yoshni raqam bilan kiriting yoki tugmani tanlang (6–15).",
+        "ru": "Пожалуйста, укажите возраст числом или выберите кнопку (6–15).",
+        "de": "Bitte geben Sie das Alter als Zahl ein oder wählen Sie eine Taste (6–15).",
+    },
+    "form_bad_text": {
+        "uz": "Iltimos, javobni matn ko'rinishida yozing.",
+        "ru": "Пожалуйста, напишите ответ текстом.",
+        "de": "Bitte antworten Sie mit Text.",
+    },
+    "form_bad_file": {
+        "uz": "Iltimos, CV faylini (PDF/Word) yuboring yoki «⏭ O'tkazib yuborish» tugmasini bosing.",
+        "ru": "Пожалуйста, отправьте файл резюме (PDF/Word) или нажмите «⏭ Пропустить».",
+        "de": "Bitte senden Sie Ihren Lebenslauf (PDF/Word) oder tippen Sie «⏭ Überspringen».",
+    },
+    "form_age_outside": {
+        "uz": "Darslarimiz 6–15 yoshli bolalar uchun. Shunday bo'lsa ham anketani qabul qilamiz — administrator siz bilan gaplashadi.",
+        "ru": "Наши занятия для детей 6–15 лет. Анкету всё равно примем — администратор с вами свяжется.",
+        "de": "Unsere Kurse sind für Kinder von 6–15 Jahren. Wir nehmen Ihre Anmeldung trotzdem auf — wir melden uns.",
+    },
+    "consent_text": {
+        "uz": "🔒 Ma'lumotlarni qayta ishlashga rozilik\n\n"
+              "Siz yuborgan ma'lumotlar faqat siz bilan bog'lanish va darslarni tashkil qilish uchun ishlatiladi, "
+              "uchinchi shaxslarga berilmaydi (GDPR/DSGVO). Istalgan vaqtda /privacy buyrug'i orqali "
+              "ma'lumotlaringizni o'chirishni so'rashingiz mumkin.\n\nRozimisiz?",
+        "ru": "🔒 Согласие на обработку данных\n\n"
+              "Ваши данные используются только для связи с вами и организации занятий и не передаются третьим лицам "
+              "(GDPR/DSGVO). В любой момент можно запросить удаление данных командой /privacy.\n\nВы согласны?",
+        "de": "🔒 Einwilligung zur Datenverarbeitung\n\n"
+              "Ihre Angaben werden nur zur Kontaktaufnahme und Kursorganisation verwendet und nicht an Dritte "
+              "weitergegeben (DSGVO). Über /privacy können Sie jederzeit die Löschung verlangen.\n\nSind Sie einverstanden?",
+    },
+    "consent_declined": {
+        "uz": "Tushunarli. Roziliksiz anketani saqlay olmaymiz. Savollaringiz bo'lsa, yozing yoki {phone} raqamiga qo'ng'iroq qiling.",
+        "ru": "Понятно. Без согласия мы не можем сохранить анкету. Если есть вопросы — пишите или звоните: {phone}.",
+        "de": "Verstanden. Ohne Einwilligung können wir das Formular nicht speichern. Bei Fragen schreiben Sie uns oder rufen Sie an: {phone}.",
+    },
+    "confirm_title": {
+        "uz": "Iltimos, ma'lumotlarni tekshiring:",
+        "ru": "Пожалуйста, проверьте данные:",
+        "de": "Bitte prüfen Sie Ihre Angaben:",
+    },
+    "btn_confirm": {"uz": "✅ Yuborish", "ru": "✅ Отправить", "de": "✅ Absenden"},
+    "btn_restart": {"uz": "✏️ Qaytadan to'ldirish", "ru": "✏️ Заполнить заново", "de": "✏️ Neu ausfüllen"},
+    "parent_done": {
+        "uz": "✅ Rahmat! Anketa qabul qilindi.\nAdministratorimiz tez orada siz bilan bog'lanadi. 🤝\n\n"
+              "Bu orada Telegram kanalimizga obuna bo'ling: {channel}",
+        "ru": "✅ Спасибо! Анкета принята.\nАдминистратор скоро свяжется с вами. 🤝\n\n"
+              "А пока подпишитесь на наш канал: {channel}",
+        "de": "✅ Vielen Dank! Ihre Anmeldung ist eingegangen.\nWir melden uns in Kürze bei Ihnen. 🤝\n\n"
+              "Abonnieren Sie inzwischen unseren Kanal: {channel}",
+    },
+    "btn_add_child": {"uz": "➕ Yana bir farzandni qo'shish", "ru": "➕ Добавить ещё ребёнка", "de": "➕ Weiteres Kind anmelden"},
+    "teacher_done": {
+        "uz": "✅ Rahmat! Arizangiz qabul qilindi. Ko'rib chiqib, siz bilan bog'lanamiz. 🌟",
+        "ru": "✅ Спасибо! Заявка принята. Мы рассмотрим её и свяжемся с вами. 🌟",
+        "de": "✅ Vielen Dank! Ihre Bewerbung ist eingegangen. Wir prüfen sie und melden uns. 🌟",
+    },
+    "save_error": {
+        "uz": "⚠️ Kechirasiz, texnik xatolik. Ma'lumotlaringiz administratorga yuborildi. Muammo bo'lsa: {phone}",
+        "ru": "⚠️ Извините, техническая ошибка. Данные переданы администратору. Если что — звоните: {phone}",
+        "de": "⚠️ Entschuldigung, ein technischer Fehler. Ihre Daten wurden an die Verwaltung weitergeleitet. Bei Problemen: {phone}",
+    },
+    # ---------- Administrator bilan aloqa ----------
+    "human_prompt": {
+        "uz": "💬 Xabaringizni yozing — administratorga yetkazaman. Javob shu yerga keladi.",
+        "ru": "💬 Напишите сообщение — я передам администратору. Ответ придёт сюда.",
+        "de": "💬 Schreiben Sie Ihre Nachricht — ich leite sie weiter. Die Antwort kommt hierher.",
+    },
+    "human_sent": {
+        "uz": "✅ Xabaringiz administratorga yuborildi. Tez orada javob beramiz.",
+        "ru": "✅ Сообщение передано администратору. Скоро ответим.",
+        "de": "✅ Ihre Nachricht wurde weitergeleitet. Wir antworten bald.",
+    },
+    "handoff": {
+        "uz": "Bu savolga aniq javobni administratorimiz beradi. Savolingizni unga yubordim — javob shu yerga keladi. 🙏",
+        "ru": "На этот вопрос точно ответит наш администратор. Я передал(а) ему ваш вопрос — ответ придёт сюда. 🙏",
+        "de": "Diese Frage beantwortet Ihnen unsere Verwaltung. Ich habe sie weitergeleitet — die Antwort kommt hierher. 🙏",
+    },
+    "admin_reply_prefix": {
+        "uz": "💬 Administrator javobi:",
+        "ru": "💬 Ответ администратора:",
+        "de": "💬 Antwort der Verwaltung:",
+    },
+    "rate_limited": {
+        "uz": "Bugun juda ko'p savol berdingiz 🙂 Savolingizni administratorga yubordim.",
+        "ru": "Сегодня было много вопросов 🙂 Я передал(а) ваш вопрос администратору.",
+        "de": "Heute gab es schon viele Fragen 🙂 Ich habe Ihre Frage an die Verwaltung weitergeleitet.",
+    },
+    "privacy": {
+        "uz": "🔒 Maxfiylik\n\nAnketadagi ma'lumotlar faqat markaz administratsiyasida saqlanadi va faqat siz bilan "
+              "bog'lanish uchun ishlatiladi. Ma'lumotlaringizni o'chirish uchun quyidagi tugmani bosing.",
+        "ru": "🔒 Конфиденциальность\n\nДанные из анкеты хранятся только у администрации центра и используются только "
+              "для связи с вами. Чтобы удалить данные, нажмите кнопку ниже.",
+        "de": "🔒 Datenschutz\n\nIhre Angaben werden nur von der Verwaltung des Zentrums gespeichert und nur zur "
+              "Kontaktaufnahme genutzt. Zur Löschung tippen Sie unten.",
+    },
+    "btn_delete_data": {"uz": "🗑 Ma'lumotlarimni o'chiring", "ru": "🗑 Удалите мои данные", "de": "🗑 Meine Daten löschen"},
+    "delete_requested": {
+        "uz": "✅ So'rovingiz qabul qilindi. Ma'lumotlaringiz 30 kun ichida o'chiriladi.",
+        "ru": "✅ Запрос принят. Ваши данные будут удалены в течение 30 дней.",
+        "de": "✅ Ihre Anfrage ist eingegangen. Ihre Daten werden innerhalb von 30 Tagen gelöscht.",
+    },
+    "yes": {"uz": "✅ Ha", "ru": "✅ Да", "de": "✅ Ja"},
+    "no": {"uz": "❌ Yo'q", "ru": "❌ Нет", "de": "❌ Nein"},
+}
+
+
+def t(key: str, lang: str, **kwargs) -> str:
+    entry = T[key]
+    text = entry.get(lang) or entry[DEFAULT_LANG]
+    return text.format(**kwargs) if kwargs else text
+
+
+def all_variants(key: str) -> set[str]:
+    """Tugma matnining barcha tillardagi variantlari (qaysi tilda bosilganini bilish uchun)."""
+    return set(T[key].values())

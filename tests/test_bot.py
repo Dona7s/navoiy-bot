@@ -1,0 +1,246 @@
+"""Botni Telegram'ga ulanmasdan, soxta (fake) sessiya bilan sinash:  python -m pytest tests"""
+import asyncio
+import itertools
+import tempfile
+from datetime import datetime
+from pathlib import Path
+
+from aiogram import Bot
+from aiogram.client.session.base import BaseSession
+from aiogram.methods import CopyMessage, SendDocument, SendMessage
+from aiogram.types import CallbackQuery, Chat, Contact, Document, Message, MessageId, Update, User
+
+from bot.config import Config
+from bot.content import Content
+from bot.faq_match import match_faq
+from bot.forms import FORMS
+from bot.handlers import chat, form, menu
+from bot.main import build_dispatcher
+from bot.storage import Storage, UserPrefs
+from bot.texts import LANGS, T
+
+ROOT = Path(__file__).resolve().parent.parent
+ADMIN_CHAT = -100555
+TOKEN = "42:TEST"
+_ids = itertools.count(1000)
+
+
+class FakeSession(BaseSession):
+    def __init__(self):
+        super().__init__()
+        self.sent: list = []
+
+    async def make_request(self, bot, method, timeout=None):
+        self.sent.append(method)
+        rt = method.__returning__
+        if rt is Message:
+            chat_id = getattr(method, "chat_id", 0)
+            return Message(message_id=next(_ids), date=datetime.now(),
+                           chat=Chat(id=chat_id, type="private" if chat_id > 0 else "supergroup"),
+                           from_user=User(id=42, is_bot=True, first_name="Bot"),
+                           text=getattr(method, "text", None))
+        if rt is MessageId:
+            return MessageId(message_id=next(_ids))
+        return True
+
+    async def close(self):
+        pass
+
+    async def stream_content(self, *a, **k):  # pragma: no cover
+        yield b""
+
+    def texts(self, chat_id=None):
+        return [m.text for m in self.sent if isinstance(m, SendMessage)
+                and (chat_id is None or m.chat_id == chat_id)]
+
+
+class Harness:
+    def __init__(self, ai=None):
+        self.tmp = Path(tempfile.mkdtemp())
+        self.config = Config(bot_token=TOKEN, admin_chat_id=ADMIN_CHAT, admin_ids=frozenset(),
+                             google_sheet_id="", google_credentials="", anthropic_api_key="",
+                             ai_model="", ai_daily_limit=30, content_path=ROOT / "content.yaml",
+                             data_dir=self.tmp)
+        self.content = Content(self.config.content_path)
+        self.db = Storage(self.tmp)
+        self.prefs = UserPrefs(self.tmp)
+        self.session = FakeSession()
+        self.bot = Bot(TOKEN, session=self.session)
+        for r in (form.router, menu.router, chat.router):
+            r._parent_router = None  # har bir test uchun yangi dispatcher
+        self.dp = build_dispatcher(self.config, self.content, self.db, self.prefs, ai)
+        self.user = User(id=777, is_bot=False, first_name="Dilnoza", username="dilnoza", language_code="de")
+        self.uid = 0
+
+    async def send(self, text=None, chat_id=None, reply_to=None, **extra):
+        self.uid += 1
+        chat = Chat(id=chat_id or self.user.id, type="private" if not chat_id else "supergroup")
+        msg = Message(message_id=next(_ids), date=datetime.now(), chat=chat, from_user=extra.pop("from_user", self.user),
+                      text=text, reply_to_message=reply_to, **extra)
+        await self.dp.feed_update(self.bot, Update(update_id=self.uid, message=msg))
+
+    async def click(self, data):
+        self.uid += 1
+        msg = Message(message_id=next(_ids), date=datetime.now(), chat=Chat(id=self.user.id, type="private"),
+                      from_user=User(id=42, is_bot=True, first_name="Bot"), text="x")
+        cb = CallbackQuery(id=str(self.uid), from_user=self.user, chat_instance="1", message=msg, data=data)
+        await self.dp.feed_update(self.bot, Update(update_id=self.uid, callback_query=cb))
+
+    def last(self):
+        return self.session.texts(self.user.id)[-1]
+
+
+def run(coro):
+    return asyncio.run(coro)
+
+
+def test_texts_have_all_languages():
+    for key, entry in T.items():
+        assert set(entry) == set(LANGS), key
+    for steps in FORMS.values():
+        for step in steps:
+            assert set(step.q) == set(LANGS), step.key
+            for _, labels in step.options:
+                assert set(labels) == set(LANGS)
+
+
+def test_content_has_all_languages():
+    c = Content(ROOT / "content.yaml")
+    for section in ("about", "courses", "prices"):
+        for lang in LANGS:
+            assert c.text(section, lang)
+    for item in c.faq:
+        assert set(item["question"]) == set(LANGS) and set(item["answer"]) == set(LANGS)
+
+
+def test_faq_match():
+    c = Content(ROOT / "content.yaml")
+    assert match_faq(c, "Сколько стоит?") == 4
+    assert match_faq(c, "Gibt es eine Probestunde?") == 5
+    assert match_faq(c, "Sinov darsi bormi") == 5
+    assert match_faq(c, "Qayerda o'tadi darslar, onlayn bormi?") == 2
+    assert match_faq(c, "Hello there") is None
+
+
+def test_start_language_and_menu():
+    async def go():
+        h = Harness()
+        await h.send("/start")
+        assert "Tilni tanlang" in h.last()
+        await h.click("lang:ru")
+        assert "Добро пожаловать" in h.last()
+        await h.send("💶 Цены")
+        assert "60 €" in h.last()
+        await h.click("faq:1")
+        assert "6 до 15" in h.last()
+    run(go())
+
+
+def test_parent_form_full_flow_and_admin_relay():
+    async def go():
+        h = Harness()
+        h.prefs.set_lang(h.user.id, "uz")
+        await h.send("📝 Farzandimni yozdirish")
+        await h.send("Aziza Karimova")
+        await h.send("abc")                       # noto'g'ri telefon
+        assert "noto'g'ri" in h.last()
+        await h.send(None, contact=Contact(phone_number="+4915112345678", first_name="A"))
+        await h.send("Berlin")
+        await h.send("Sardor")
+        await h.send("8")
+        await h.send("Aralash oila")
+        await h.send("Banan")                     # variantda yo'q
+        assert "tanlang" in h.last()
+        await h.send("O'rta (gapiradi)")
+        await h.send("🏫 Oflayn (Berlin)")
+        await h.send("Shanba")
+        await h.send("⏭ O'tkazib yuborish")
+        await h.send("Allergiyasi yo'q")
+        assert "Rozimisiz" in h.last()
+        await h.send("✅ Ha")
+        assert "tekshiring" in h.last() and "Sardor" in h.last()
+        await h.send("✅ Yuborish")
+        assert any("Rahmat" in x for x in h.session.texts(h.user.id))
+        csv = (h.tmp / "Ota-onalar.csv").read_text(encoding="utf-8-sig")
+        assert "Sardor" in csv and "+4915112345678" in csv and "O'rta (gapiradi)" in csv
+        cards = h.session.texts(ADMIN_CHAT)
+        assert cards and "#ID777" in cards[-1] and "Sardor" in cards[-1]
+
+        # Ikkinchi farzand: ota-ona ma'lumotlari qayta so'ralmaydi
+        await h.click("addchild")
+        assert "ismi" in h.last()
+        for answer in ["Malika", "11", "O'zbek", "Umuman bilmaydi", "🔄 Farqi yo'q", "Farqi yo'q", "⏭ O'tkazib yuborish"]:
+            await h.send(answer)
+        assert "tekshiring" in h.last() and "Aziza" in h.last()
+        await h.send("✅ Yuborish")
+        csv = (h.tmp / "Ota-onalar.csv").read_text(encoding="utf-8-sig")
+        assert csv.count("Aziza Karimova") == 2
+
+        # Admin guruhda kartochkaga reply qiladi -> foydalanuvchiga boradi
+        card = Message(message_id=5, date=datetime.now(), chat=Chat(id=ADMIN_CHAT, type="supergroup"),
+                       from_user=User(id=42, is_bot=True, first_name="Bot"), text=cards[-1])
+        admin = User(id=1, is_bot=False, first_name="Durdona")
+        await h.send("Assalomu alaykum, shanba kuni kutamiz!", chat_id=ADMIN_CHAT, reply_to=card, from_user=admin)
+        assert any(isinstance(m, CopyMessage) and m.chat_id == 777 for m in h.session.sent)
+        assert "Administrator javobi" in h.session.texts(777)[-1]
+    run(go())
+
+
+def test_teacher_form_with_cv_and_cancel():
+    async def go():
+        h = Harness()
+        h.prefs.set_lang(h.user.id, "de")
+        await h.send("👩‍🏫 Lehrkraft werden")
+        await h.send("❌ Abbrechen")
+        assert "abgebrochen" in h.last()
+        await h.send("/teacher")
+        for answer in ["Gulnora Aliyeva", "+49 30 1234567", "gulnora@mail.de", "Hamburg",
+                       "TDPU, Usbekisch", "3–5 Jahre", "Usbekisch, Russisch, Deutsch B2",
+                       "💻 Online", "Sa/So", "Ich liebe Kinder"]:
+            await h.send(answer)
+        await h.send(None, document=Document(file_id="FILE1", file_unique_id="u1", file_name="cv.pdf"))
+        await h.send("✅ Ja")
+        await h.send("✅ Absenden")
+        assert "Bewerbung" in h.last()
+        csv = (h.tmp / "Pedagoglar.csv").read_text(encoding="utf-8-sig")
+        assert "Hamburg" in csv and "cv.pdf" in csv and "3–5 yil" in csv
+        assert any(isinstance(m, SendDocument) and m.chat_id == ADMIN_CHAT for m in h.session.sent)
+    run(go())
+
+
+def test_free_text_faq_and_handoff_without_ai():
+    async def go():
+        h = Harness()
+        h.prefs.set_lang(h.user.id, "ru")
+        await h.send("Есть пробное занятие?")
+        assert "бесплатное" in h.last()
+        await h.send("Можно оплатить наличными в рассрочку?")
+        assert "администратор" in h.last()
+        assert "#ID777" in h.session.texts(ADMIN_CHAT)[-1]
+        csv = (h.tmp / "Savollar.csv").read_text(encoding="utf-8-sig")
+        assert "FAQ" in csv and "Administratorga yuborildi" in csv
+    run(go())
+
+
+class FakeAI:
+    def __init__(self, reply):
+        self.reply = reply
+
+    def over_limit(self, user_id):
+        return False
+
+    async def answer(self, user_id, question, lang):
+        return self.reply
+
+
+def test_ai_answer_and_ai_handoff():
+    async def go():
+        h = Harness(ai=FakeAI("Ja, natürlich! 😊"))
+        h.prefs.set_lang(h.user.id, "de")
+        await h.send("Darf mein Kind mit 5 kommen?")
+        assert h.last() == "Ja, natürlich! 😊"
+        h2 = Harness(ai=FakeAI(None))
+        h2.prefs.set_lang(h2.user.id, "uz")
+        await h2.send("Shartnoma bormi?")
+        assert "administrator" in h2.last()
+    run(go())
