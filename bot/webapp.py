@@ -41,8 +41,8 @@ async def check(url: str) -> bool:
         return False
 
 
-async def watch(url: str, every: int = 900) -> None:
-    """Sahifani har 15 daqiqada tekshiradi (GitHub Pages yoqilgach, bot o'zi sezadi)."""
+async def watch(url: str, every: int = 300) -> None:
+    """Sahifani har 5 daqiqada tekshiradi (GitHub Pages yoqilgach, bot o'zi sezadi)."""
     state["url"] = url
     while True:
         ok = await check(url)
