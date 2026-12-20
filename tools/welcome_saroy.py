@@ -28,6 +28,10 @@ PALETTES = {
     "bayroq":  dict(bg1=(255, 255, 255), bg2=(220, 238, 244), pattern=(0, 153, 181), vig=(200, 226, 234), deep=(0, 112, 140),
                     title=(12, 45, 72), sub=(20, 78, 104), muted=(88, 122, 136), tag=(0, 122, 150), shadow=0.15,
                     dark_gold=True, flag=True),
+    # Yumshoq havorang: oqish-havorang fon, to'q siyohrang-ko'k matn va oltin bezaklar (Telegram ko'kidan farqli)
+    "havo":    dict(bg1=(247, 251, 255), bg2=(206, 225, 243), pattern=(122, 160, 204), vig=(182, 206, 231), deep=(30, 54, 98),
+                    title=(26, 46, 80), sub=(56, 80, 114), muted=(108, 126, 150), tag=(30, 54, 98), shadow=0.15,
+                    dark_gold=True),
     "osmon":   dict(bg1=(240, 248, 254), bg2=(190, 222, 245), pattern=(120, 176, 222), vig=(150, 192, 228), deep=(22, 66, 110),
                     title=(18, 53, 84), sub=(40, 84, 122), muted=(92, 128, 160), tag=(31, 103, 168), shadow=0.15,
                     dark_gold=True),
