@@ -1,6 +1,6 @@
 """Kirish rasmi: "Saroy" uslubi + Navoiy portreti (oltin ravoq ichida).
 
-Ishlatish:  python tools/welcome_portrait.py PORTRET.jpg assets/welcome.jpg
+Ishlatish:  python tools/welcome_portrait.py PORTRET.jpg assets/welcome.jpg [lapis|zumrad|bordo|ivory]
 """
 import math
 import sys
@@ -101,6 +101,8 @@ def ImageChopsDiff(mask):
 
 
 if __name__ == "__main__":
+    if len(sys.argv) > 3:
+        ws.use_palette(sys.argv[3])
     make(sys.argv[1] if len(sys.argv) > 1 and sys.argv[1] != "-" else None,
          sys.argv[2] if len(sys.argv) > 2 else "welcome_portrait.jpg")
     print("ok")

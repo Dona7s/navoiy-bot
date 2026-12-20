@@ -8,6 +8,26 @@ NAVY = (7, 20, 48); LAPIS = (20, 52, 112); DEEP = (11, 30, 70)
 GOLD_D = (168, 122, 52); GOLD = (214, 174, 96); GOLD_L = (247, 226, 168); TURQ = (34, 168, 178); TURQ_D = (18, 110, 122)
 CREAM = (250, 244, 228)
 
+# Rang palitralari: python tools/welcome_portrait.py PORTRET.jpg chiqish.jpg  (PALETTE ni tanlang)
+PALETTES = {
+    "lapis":   dict(bg1=(34, 74, 150), bg2=(7, 20, 48), pattern=(60, 100, 170), vig=(3, 10, 28), deep=(11, 30, 70),
+                    title=(250, 244, 228), sub=(222, 230, 245), muted=(160, 182, 218), tag=(247, 226, 168), shadow=0.6),
+    "zumrad":  dict(bg1=(20, 112, 92), bg2=(3, 36, 30), pattern=(46, 150, 122), vig=(1, 16, 13), deep=(6, 48, 40),
+                    title=(250, 244, 228), sub=(220, 240, 230), muted=(150, 200, 180), tag=(247, 226, 168), shadow=0.6),
+    "bordo":   dict(bg1=(132, 30, 48), bg2=(42, 6, 14), pattern=(176, 62, 80), vig=(18, 2, 5), deep=(66, 12, 24),
+                    title=(250, 244, 228), sub=(245, 222, 222), muted=(215, 165, 165), tag=(247, 226, 168), shadow=0.6),
+    "ivory":   dict(bg1=(252, 246, 234), bg2=(226, 208, 178), pattern=(200, 176, 138), vig=(196, 172, 136), deep=(118, 58, 36),
+                    title=(70, 32, 20), sub=(96, 58, 40), muted=(130, 100, 78), tag=(110, 70, 30), shadow=0.15,
+                    dark_gold=True),
+}
+P = PALETTES["lapis"]
+
+
+def use_palette(name: str) -> None:
+    global P, DEEP
+    P = PALETTES[name]
+    DEEP = P["deep"]
+
 def F(name, size, w=None):
     f = ImageFont.truetype(FD + name, size * S)
     if w: f.set_variation_by_axes([w])
@@ -22,6 +42,8 @@ def gold_fill(size, vertical=True):
     w, h = size
     g = Image.new("RGB", (1, 256))
     stops = [(0, GOLD_D), (0.35, GOLD_L), (0.55, GOLD), (0.8, GOLD_D), (1, GOLD)]
+    if P.get("dark_gold"):  # och fonda o'qilishi uchun to'qroq oltin
+        stops = [(0, (112, 72, 24)), (0.4, (170, 120, 44)), (0.6, (138, 92, 34)), (1, (104, 66, 22))]
     for y in range(256):
         t = y / 255
         for (a, ca), (b, cb) in zip(stops, stops[1:]):
@@ -32,7 +54,7 @@ def gold_fill(size, vertical=True):
     return g.resize((w, h)) if vertical else g.rotate(90, expand=True).resize((w, h))
 
 def paste_gold(img, mask, glow=True):
-    if glow:
+    if glow and not P.get("dark_gold"):
         halo = mask.filter(ImageFilter.GaussianBlur(10 * S)).point(lambda v: int(v * 0.45))
         img.paste(Image.new("RGB", img.size, (230, 180, 90)), (0, 0), halo)
     bbox = mask.getbbox()
@@ -59,7 +81,7 @@ def background():
     for y in range(180):
         for x in range(320):
             t = min(1, math.hypot((x / 320 * W - cx) / W, (y / 180 * H - cy) / H) * 1.35)
-            c1, c2 = (34, 74, 150), NAVY
+            c1, c2 = P["bg1"], P["bg2"]
             px[x, y] = tuple(int(c1[i] * (1 - t) + c2[i] * t) for i in range(3))
     img = small.resize((W, H), Image.BICUBIC)
     # girih naqsh to'ri
@@ -72,11 +94,11 @@ def background():
             d.polygon(star(x + step / 2, y + step / 2, 14 * S, 0.5, n=4, rot=math.pi / 4), outline=255, width=S)
             d.line([x + 30 * S, y, x + step - 30 * S, y], fill=110, width=S)
             d.line([x, y + 30 * S, x, y + step - 30 * S], fill=110, width=S)
-    img.paste(Image.new("RGB", (W, H), (60, 100, 170)), (0, 0), pat.point(lambda v: int(v * 0.22)))
+    img.paste(Image.new("RGB", (W, H), P["pattern"]), (0, 0), pat.point(lambda v: int(v * 0.22)))
     # vinyetka
     vig = Image.new("L", (W, H), 0); ImageDraw.Draw(vig).ellipse([-W * 0.25, -H * 0.35, W * 1.25, H * 1.35], fill=255)
     vig = vig.filter(ImageFilter.GaussianBlur(120 * S))
-    img = Image.composite(img, Image.new("RGB", (W, H), (3, 10, 28)), vig)
+    img = Image.composite(img, Image.new("RGB", (W, H), P["vig"]), vig)
     return img
 
 def frame(img):
@@ -164,11 +186,11 @@ def right_text(img, x0):
     title = F("PlayfairDisplay[wght].ttf", 86, 700)
     # soya
     sh = text_mask((x0 + 3 * S, 186 * S), "Navoi Zentrum", title).filter(ImageFilter.GaussianBlur(6 * S))
-    img.paste(Image.new("RGB", (W, H), (0, 0, 0)), (0, 0), sh.point(lambda v: int(v * 0.6)))
-    d.text((x0, 182 * S), "Navoi Zentrum", font=title, fill=CREAM)
+    img.paste(Image.new("RGB", (W, H), (0, 0, 0)), (0, 0), sh.point(lambda v: int(v * P["shadow"])))
+    d.text((x0, 182 * S), "Navoi Zentrum", font=title, fill=P["title"])
     paste_gold(img, text_mask((x0 + 4 * S, 290 * S), "Berlin", F("PlayfairDisplay-Italic[wght].ttf", 66, 600)))
     divider(img, x0 + 4 * S, 396 * S, 250 * S)
-    d.text((x0 + 4 * S, 420 * S), "Ta'lim va madaniyat markazi", font=F("CormorantGaramond[wght].ttf", 38, 600), fill=(222, 230, 245))
+    d.text((x0 + 4 * S, 420 * S), "Ta'lim va madaniyat markazi", font=F("CormorantGaramond[wght].ttf", 38, 600), fill=P["sub"])
     f = F("Montserrat[wght].ttf", 18, 600); x = x0 + 4 * S; y = 500 * S
     for tag in ["O'ZBEK TILI", "ADABIYOT", "MADANIYAT"]:
         tw = sum(d.textlength(c, font=f) + 3 * S for c in tag)
@@ -177,9 +199,9 @@ def right_text(img, x0):
         paste_gold(img, m, glow=False)
         xx = x + 17 * S
         for c in tag:
-            d.text((xx, y + 11 * S), c, font=f, fill=GOLD_L); xx += d.textlength(c, font=f) + 3 * S
+            d.text((xx, y + 11 * S), c, font=f, fill=P["tag"]); xx += d.textlength(c, font=f) + 3 * S
         x += tw + 50 * S
-    d.text((x0 + 4 * S, 578 * S), "6–15 yoshli bolalar uchun", font=F("Montserrat[wght].ttf", 21, 400), fill=(160, 182, 218))
+    d.text((x0 + 4 * S, 578 * S), "6–15 yoshli bolalar uchun", font=F("Montserrat[wght].ttf", 21, 400), fill=P["muted"])
 
 
 def make(out):
