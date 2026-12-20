@@ -23,11 +23,12 @@ def main_menu(lang: str) -> ReplyKeyboardMarkup:
     return ReplyKeyboardMarkup(
         keyboard=[
             [b("btn_enroll")],
-            [b("btn_quiz"), b("btn_teacher")],
+            [b("btn_trial"), b("btn_quiz")],
             [b("btn_courses"), b("btn_prices")],
             [b("btn_faq"), b("btn_about")],
-            [b("btn_contact"), b("btn_channel")],
-            [b("btn_human"), b("btn_lang")],
+            [b("btn_teacher"), b("btn_contact")],
+            [b("btn_channel"), b("btn_human")],
+            [b("btn_lang")],
         ],
         resize_keyboard=True,
         input_field_placeholder="✍️",

@@ -14,7 +14,7 @@ from bot.config import Config
 from bot.content import Content
 from bot.faq_match import match_faq
 from bot.forms import FORMS
-from bot.handlers import chat, form, menu, quiz
+from bot.handlers import chat, form, menu, quiz, trial
 from bot.main import build_dispatcher
 from bot.storage import Storage, UserPrefs
 from bot.texts import LANGS, T
@@ -66,7 +66,7 @@ class Harness:
         self.prefs = UserPrefs(self.tmp)
         self.session = FakeSession()
         self.bot = Bot(TOKEN, session=self.session)
-        for r in (form.router, quiz.router, menu.router, chat.router):
+        for r in (form.router, trial.router, quiz.router, menu.router, chat.router):
             r._parent_router = None  # har bir test uchun yangi dispatcher
         self.dp = build_dispatcher(self.config, self.content, self.db, self.prefs, ai)
         self.user = User(id=777, is_bot=False, first_name="Dilnoza", username="dilnoza", language_code="de")
@@ -282,4 +282,78 @@ def test_quiz_flow_recommends_level_and_prefills_form():
         await h.send("✅ Absenden")
         csv = (h.tmp / "Ota-onalar.csv").read_text(encoding="utf-8-sig")
         assert "Timur" in csv and "O'rta (gapiradi)" in csv
+    run(go())
+
+
+def test_trial_schedule_rules():
+    from datetime import timedelta
+    from bot.trial import BERLIN, Schedule
+    s = Schedule({"slots": [{"day": "sha", "time": "10:00", "seats": 3}, {"day": "ya", "time": 660}],
+                  "closed": ["2027-01-09"], "weeks_ahead": 2, "min_hours_before": 12})
+    at = datetime(2027, 1, 8, 23, 0, tzinfo=BERLIN)  # juma kechasi
+    slots = [dt for dt, _ in s.upcoming(at)]
+    assert all(dt - at >= timedelta(hours=12) for dt in slots)
+    assert not any(dt.date().isoformat() == "2027-01-09" for dt in slots)  # yopiq kun
+    assert slots[0] == datetime(2027, 1, 10, 11, 0, tzinfo=BERLIN)       # yakshanba 11:00
+    assert s.remind_at(slots[0]) == datetime(2027, 1, 9, 18, 0, tzinfo=BERLIN)
+
+
+def test_trial_booking_reminder_and_cancel():
+    from datetime import timedelta
+    from aiogram.methods import AnswerCallbackQuery
+    from bot.trial import parse_key
+
+    async def go():
+        h = Harness()
+        h.prefs.set_lang(h.user.id, "uz")
+        form._last_parent.clear()
+        bookings = h.dp.workflow_data["bookings"]
+        await h.send("🗓 Bepul sinov darsi")
+        menu_msg = [m for m in h.session.sent if isinstance(m, SendMessage)][-1]
+        assert "Bepul sinov darsi" in menu_msg.text
+        pick = menu_msg.reply_markup.inline_keyboard[0][0].callback_data
+        assert pick.startswith("tr:pick:")
+        await h.click(pick)
+        await h.send("Ali")
+        await h.send("8")
+        await h.send("+49 170 1234567")
+        assert "Ali, 8 yosh" in h.last()
+        await h.send("✅ Yozilish")
+        assert len(bookings.items) == 1
+        b = bookings.items[0]
+        assert b.slot == pick.split(":")[2] and b.child_name == "Ali" and b.phone == "+49 170 1234567"
+        assert any("Yangi sinov darsi" in x for x in h.session.texts(ADMIN_CHAT))
+        assert (h.tmp / "Sinov darslari.csv").exists()
+
+        # Eslatma: bir kun oldin, faqat bir marta
+        from bot.handlers.trial import send_due_reminders
+        at = h.content.trial.remind_at(b.dt)
+        assert await send_due_reminders(h.bot, bookings, h.content, at=at - timedelta(hours=1)) == 0
+        if not b.reminded:  # yozilish eslatma vaqtidan oldin bo'lgan
+            assert await send_due_reminders(h.bot, bookings, h.content, at=at) == 1
+            assert "Eslatma" in h.last()
+            assert await send_due_reminders(h.bot, bookings, h.content, at=at) == 0
+
+        await h.click(f"tr:yes:{b.id}")
+        assert b.confirmed and any("tasdiqladi" in x for x in h.session.texts(ADMIN_CHAT))
+
+        await h.send("/sinovlar", chat_id=ADMIN_CHAT)
+        assert "Ali, 8 yosh" in h.session.texts(ADMIN_CHAT)[-1]
+
+        await h.click(f"tr:cancel:{b.id}")
+        assert b.status == "cancelled" and bookings.taken(b.slot) == 0
+        assert any("bekor qilindi" in x for x in h.session.texts(ADMIN_CHAT))
+
+        # To'lgan vaqtni tanlab bo'lmaydi
+        seats = h.content.trial.seats_for(parse_key(b.slot))
+        for _ in range(seats):
+            bookings.add(user_id=1, lang="uz", slot=b.slot, child_name="X", child_age="7", phone="1",
+                         parent="p", created="")
+        await h.click(pick)
+        alerts = [m for m in h.session.sent if isinstance(m, AnswerCallbackQuery)]
+        assert alerts[-1].show_alert and "joy qolmadi" in alerts[-1].text
+        # Fayldan qayta o'qiladi
+        from bot.trial import Bookings
+        assert len(Bookings(h.tmp).items) == seats + 1
+
     run(go())

@@ -87,6 +87,7 @@ async def quiz_answer(cb: CallbackQuery, prefs: UserPrefs, db: Storage) -> None:
         parse_mode="HTML",
         reply_markup=InlineKeyboardMarkup(inline_keyboard=[
             [InlineKeyboardButton(text=t("btn_quiz_enroll", lang), callback_data=f"qz:enroll:{level}")],
+            [InlineKeyboardButton(text=t("btn_trial", lang), callback_data="tr:open")],
             [InlineKeyboardButton(text=t("btn_quiz_again", lang), callback_data="qz:again")],
         ]))
     user = cb.from_user

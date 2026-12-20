@@ -13,6 +13,7 @@ from ..content import Content
 from ..storage import UserPrefs
 from ..texts import LANGS, all_variants, t
 from .form import start_form
+from .trial import show_slots
 
 log = logging.getLogger(__name__)
 router = Router(name="menu")
@@ -43,7 +44,12 @@ async def cmd_start(message: Message, command: CommandObject, state: FSMContext,
     await state.clear()
     payload = (command.args or "").strip()
     lang = user_lang(message.from_user, prefs)
-    # Kanal postlaridagi havola: t.me/<bot>?start=enroll yoki ?start=teacher
+    # Kanal postlaridagi havola: t.me/<bot>?start=enroll, ?start=teacher yoki ?start=trial
+    if payload == "trial" and prefs.get_lang(message.from_user.id):
+        await show_slots(message, state, message.from_user, lang, content, data["bookings"])
+        return
+    if payload == "trial":
+        await state.update_data(pending="trial")
     if payload in ("enroll", "teacher") and prefs.get_lang(message.from_user.id):
         await start_form(message, state, "parent" if payload == "enroll" else "teacher", lang)
         return
@@ -68,7 +74,7 @@ async def ask_lang(message: Message, prefs: UserPrefs) -> None:
 
 
 @router.callback_query(F.data.startswith("lang:"))
-async def set_lang(cb: CallbackQuery, state: FSMContext, prefs: UserPrefs, content: Content) -> None:
+async def set_lang(cb: CallbackQuery, state: FSMContext, prefs: UserPrefs, content: Content, **data) -> None:
     lang = cb.data.split(":", 1)[1]
     if lang not in LANGS:
         await cb.answer()
@@ -78,7 +84,9 @@ async def set_lang(cb: CallbackQuery, state: FSMContext, prefs: UserPrefs, conte
     await cb.message.delete()
     pending = (await state.get_data()).get("pending")
     await show_menu(cb.message, lang, content)
-    if pending:
+    if pending == "trial":
+        await show_slots(cb.message, state, cb.from_user, lang, content, data["bookings"])
+    elif pending:
         await start_form(cb.message, state, "parent" if pending == "enroll" else "teacher", lang)
 
 

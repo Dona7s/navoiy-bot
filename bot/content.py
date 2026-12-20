@@ -4,6 +4,7 @@ from pathlib import Path
 import yaml
 
 from .texts import DEFAULT_LANG
+from .trial import Schedule
 
 
 class Content:
@@ -16,6 +17,7 @@ class Content:
         self.email = school.get("email", "")
         self.channel_url = school.get("channel_url", "")
         self.faq = self.raw.get("faq", [])
+        self.trial = Schedule(self.raw.get("trial"))
 
     def text(self, section: str, lang: str) -> str:
         value = self.raw[section]

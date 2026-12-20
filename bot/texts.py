@@ -236,6 +236,71 @@ T: dict[str, dict[str, str]] = {
     },
     "btn_quiz_enroll": {"uz": "📝 Shu guruhga yozdirish", "ru": "📝 Записать в эту группу", "de": "📝 Für diese Gruppe anmelden"},
     "btn_quiz_again": {"uz": "🔁 Qaytadan", "ru": "🔁 Ещё раз", "de": "🔁 Nochmal"},
+    # ---------- Bepul sinov darsi ----------
+    "btn_trial": {"uz": "🗓 Bepul sinov darsi", "ru": "🗓 Бесплатный пробный урок", "de": "🗓 Kostenlose Probestunde"},
+    "trial_intro": {
+        "uz": "🗓 <b>Bepul sinov darsi</b> ({minutes} daqiqa)\n\nFarzandingiz o'qituvchi va boshqa bolalar bilan "
+              "tanishadi, o'qituvchi esa uning darajasini aniqlaydi.\n\nQulay vaqtni tanlang 👇",
+        "ru": "🗓 <b>Бесплатный пробный урок</b> ({minutes} минут)\n\nРебёнок познакомится с преподавателем и "
+              "другими детьми, а преподаватель определит его уровень.\n\nВыберите удобное время 👇",
+        "de": "🗓 <b>Kostenlose Probestunde</b> ({minutes} Minuten)\n\nIhr Kind lernt die Lehrkraft und die anderen "
+              "Kinder kennen, und die Lehrkraft bestimmt sein Niveau.\n\nWählen Sie einen passenden Termin 👇",
+    },
+    "trial_existing": {
+        "uz": "📌 Siz yozilgansiz: <b>{when}</b> — {child}",
+        "ru": "📌 Вы записаны: <b>{when}</b> — {child}",
+        "de": "📌 Sie sind angemeldet: <b>{when}</b> — {child}",
+    },
+    "trial_none": {
+        "uz": "😔 Hozircha bo'sh vaqt qolmadi. Anketani to'ldiring — joy bo'shashi bilan siz bilan bog'lanamiz.",
+        "ru": "😔 Сейчас свободных мест нет. Заполните анкету — мы свяжемся с вами, как только появится место.",
+        "de": "😔 Zurzeit sind keine Termine frei. Füllen Sie die Anmeldung aus — wir melden uns, sobald ein Platz frei wird.",
+    },
+    "trial_left": {"uz": "{n} joy", "ru": "мест: {n}", "de": "{n} frei"},
+    "trial_full": {
+        "uz": "Bu vaqtda joy qolmadi 😔 Boshqa vaqtni tanlang.",
+        "ru": "На это время мест уже нет 😔 Выберите другое.",
+        "de": "Dieser Termin ist leider voll 😔 Bitte wählen Sie einen anderen.",
+    },
+    "trial_picked": {
+        "uz": "Tanlandi: <b>{when}</b> ✅\n\nEndi bir nechta qisqa savol.",
+        "ru": "Выбрано: <b>{when}</b> ✅\n\nТеперь несколько коротких вопросов.",
+        "de": "Gewählt: <b>{when}</b> ✅\n\nJetzt noch ein paar kurze Fragen.",
+    },
+    "trial_confirm": {
+        "uz": "Tekshiring:\n\n🗓 {when}\n🧒 {child}, {age} yosh\n📱 {phone}\n📍 {place}\n\n"
+              "<i>«Yozilish» tugmasini bosib, ma'lumotlaringiz markazga yuborilishiga rozilik bildirasiz (/privacy).</i>",
+        "ru": "Проверьте:\n\n🗓 {when}\n🧒 {child}, {age} лет\n📱 {phone}\n📍 {place}\n\n"
+              "<i>Нажимая «Записаться», вы соглашаетесь на передачу данных в центр (/privacy).</i>",
+        "de": "Bitte prüfen:\n\n🗓 {when}\n🧒 {child}, {age} Jahre\n📱 {phone}\n📍 {place}\n\n"
+              "<i>Mit „Anmelden“ stimmen Sie der Weitergabe Ihrer Daten an das Zentrum zu (/privacy).</i>",
+    },
+    "btn_trial_book": {"uz": "✅ Yozilish", "ru": "✅ Записаться", "de": "✅ Anmelden"},
+    "trial_done": {
+        "uz": "🎉 Yozildingiz!\n\n🗓 <b>{when}</b>\n📍 {place}\n\nDarsdan bir kun oldin eslatma yuboramiz. "
+              "Rejangiz o'zgarsa, pastdagi tugma bilan bekor qiling — joyni boshqa bolaga beramiz.",
+        "ru": "🎉 Вы записаны!\n\n🗓 <b>{when}</b>\n📍 {place}\n\nЗа день до урока пришлём напоминание. "
+              "Если планы изменятся, отмените запись кнопкой ниже — место отдадим другому ребёнку.",
+        "de": "🎉 Sie sind angemeldet!\n\n🗓 <b>{when}</b>\n📍 {place}\n\nEinen Tag vorher erinnern wir Sie. "
+              "Falls sich etwas ändert, sagen Sie bitte unten ab — dann geben wir den Platz weiter.",
+    },
+    "btn_trial_cancel": {"uz": "❌ Bekor qilish", "ru": "❌ Отменить", "de": "❌ Absagen"},
+    "btn_trial_yes": {"uz": "✅ Kelamiz", "ru": "✅ Придём", "de": "✅ Wir kommen"},
+    "trial_reminder": {
+        "uz": "🔔 Eslatma: ertaga <b>{when}</b> — {child} uchun bepul sinov darsi.\n📍 {place}\n\nKelasizmi?",
+        "ru": "🔔 Напоминание: завтра <b>{when}</b> — бесплатный пробный урок для {child}.\n📍 {place}\n\nВы придёте?",
+        "de": "🔔 Erinnerung: morgen <b>{when}</b> — kostenlose Probestunde für {child}.\n📍 {place}\n\nKommen Sie?",
+    },
+    "trial_see_you": {"uz": "Ajoyib, kutamiz! 😊", "ru": "Отлично, ждём вас! 😊", "de": "Super, wir freuen uns! 😊"},
+    "trial_cancelled": {
+        "uz": "Yozilish bekor qilindi. Boshqa vaqt tanlash uchun «🗓 Bepul sinov darsi» tugmasini bosing.",
+        "ru": "Запись отменена. Чтобы выбрать другое время, нажмите «🗓 Бесплатный пробный урок».",
+        "de": "Die Anmeldung wurde storniert. Für einen neuen Termin tippen Sie auf „🗓 Kostenlose Probestunde“.",
+    },
+    "trial_gone": {
+        "uz": "Bu yozilish endi amalda emas.", "ru": "Эта запись уже не действует.",
+        "de": "Diese Anmeldung ist nicht mehr aktiv.",
+    },
     # ---------- Bot profili (Telegram'da "Start"dan oldin ko'rinadi) ----------
     "bot_description": {
         "uz": "🏛 Alisher Navoiy nomidagi ta'lim va madaniyat markazi, Berlin.\n\n"

@@ -183,12 +183,41 @@ Barcha savol va javoblar Google Sheets'dagi **"Savollar"** varag'ida saqlanadi. 
 
 **Anketa savollarini o'zgartirish:** savollar `bot/forms.py` faylida joylashgan. Biror savolni qo'shish yoki olib tashlash kerak bo'lsa, menga yozing, o'zgartirib beraman.
 
+## Bepul sinov darsiga yozilish
+
+Ota-ona menyuda **🗓 Bepul sinov darsi** tugmasini bosadi va bo'sh vaqtlardan birini tanlaydi. Keyin bola ismi, yoshi va telefon raqamini yozadi. Shundan so'ng:
+- admin guruhga **"🗓 Yangi sinov darsi yozilishi"** xabari keladi (qaysi vaqt, nechta joy band);
+- Google Sheets'da **"Sinov darslari"** varag'iga qator qo'shiladi;
+- darsdan **bir kun oldin soat 18:00 da** bot ota-onaga eslatma yuboradi. Ota-ona "✅ Kelamiz" yoki "❌ Bekor qilish" ni bosadi, javobi admin guruhga keladi. Bekor qilingan joy yana bo'shaydi.
+
+**Kim yozilganini ko'rish:** admin guruhga `/sinovlar` deb yozing.
+
+**Bo'sh vaqtlarni o'zgartirish** (`content.yaml` faylidagi `trial:` bo'limi, GitHub'da qalam ✏️ bilan):
+
+```yaml
+trial:
+  slots:
+    - {day: sha, time: "10:00", seats: 4}   # har shanba 10:00, 4 ta joy
+    - {day: ya,  time: "11:00", seats: 4}   # har yakshanba 11:00
+  closed: ["2026-12-26", "2027-01-02"]     # dars bo'lmaydigan kunlar
+```
+
+- `day` — hafta kuni: `du` dushanba, `se` seshanba, `cho` chorshanba, `pa` payshanba, `ju` juma, `sha` shanba, `ya` yakshanba.
+- `time` — soat (Berlin vaqti), `seats` — bitta darsga nechta bola.
+- Yangi vaqt qo'shish uchun `- {day: ..., time: "...", seats: ...}` qatorini nusxalab qo'shing. Olib tashlash uchun qatorni o'chiring.
+- `closed` — bayram yoki ta'til kunlari. Shu kunlar ro'yxatda ko'rinmaydi.
+- `weeks_ahead` — necha hafta oldinga ko'rsatish, `min_hours_before` — darsga necha soat qolganda yozilish yopiladi, `remind_time` — eslatma soati.
+- `place` — sinov darsi manzili. Bo'sh qolsa, asosiy manzil ko'rsatiladi.
+
+Kanal postlari uchun to'g'ridan-to'g'ri havola: `https://t.me/NavoiZentrumBot?start=trial`
+
 ## Telegram kanal bilan bog'lash
 
 1. Telegram kanal oching, masalan `@navoi_zentrum_berlin`, va uning havolasini `content.yaml` dagi `channel_url` qatoriga yozing.
 2. Kanal postlariga bot havolasini qo'shing. Shunda o'quvchilar bir bosishda anketaga o'tadi:
    - Farzandni yozdirish uchun: `https://t.me/NavoiZentrumBot?start=enroll`
    - Pedagoglar uchun: `https://t.me/NavoiZentrumBot?start=teacher`
+   - Bepul sinov darsi uchun: `https://t.me/NavoiZentrumBot?start=trial`
 3. Kanal tavsifiga ham bot havolasini qo'ying: "Savollar va ro'yxatdan o'tish: @NavoiZentrumBot".
 
 ## Maxfiylik (GDPR / DSGVO)
