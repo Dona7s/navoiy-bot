@@ -145,7 +145,7 @@ async def faq_answer(cb: CallbackQuery, prefs: UserPrefs, content: Content) -> N
 @router.message(F.text.in_(all_variants("btn_enroll")))
 @router.message(Command("enroll"))
 async def enroll(message: Message, state: FSMContext, prefs: UserPrefs) -> None:
-    await offer_enroll(message, state, user_lang(message.from_user, prefs))
+    await start_form(message, state, "parent", user_lang(message.from_user, prefs))  # chat-anketa
 
 
 @router.message(F.text.in_(all_variants("btn_teacher")))

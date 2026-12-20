@@ -405,13 +405,16 @@ def test_webapp_enroll_flow():
         h.prefs.set_lang(h.user.id, "uz")
         webapp.state.update(url="https://example.github.io/navoiy-bot/", ok=True)
         try:
-            await h.send("📝 Farzandimni yozdirish")  # eski klaviatura matni -> mini ilova tugmasi
-            kbd = [m for m in h.session.sent if isinstance(m, SendMessage)][-2].reply_markup
-            btn = kbd.keyboard[0][0]
-            assert btn.web_app and btn.web_app.url == "https://example.github.io/navoiy-bot/?lang=uz"
+            await h.send("/menu")  # menyuda ikkala usul yonma-yon
+            row = [m for m in h.session.sent if isinstance(m, SendMessage)][-1].reply_markup.keyboard[0]
+            assert row[0].text == "📝 Farzandimni yozdirish" and not row[0].web_app
+            assert row[1].web_app and row[1].web_app.url == "https://example.github.io/navoiy-bot/?lang=uz"
+            await h.send("📝 Farzandimni yozdirish")  # chat-anketa boshlanadi
+            assert "Ismingiz" in h.last()
+            await h.send("/menu")
             await h.click("qz:enroll:beginner")
             kbd = [m for m in h.session.sent if isinstance(m, SendMessage)][-2].reply_markup
-            assert kbd.keyboard[0][0].web_app.url.endswith("?lang=uz&level=beginner")
+            assert kbd.keyboard[0][1].web_app.url.endswith("?lang=uz&level=beginner")
 
             await h.send(web_app_data=WebAppData(data=WEBAPP_PAYLOAD, button_text="x"))
             admin = h.session.texts(ADMIN_CHAT)[-1]
