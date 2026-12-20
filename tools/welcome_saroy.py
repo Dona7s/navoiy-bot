@@ -1,0 +1,190 @@
+"""Kirish rasmi: "Saroy" uslubi, 2-versiya (boyroq naqsh, oltin gradient). Ishlatish: python tools/welcome_saroy.py tools/fonts/ assets/welcome.jpg"""
+import math, sys
+from PIL import Image, ImageDraw, ImageFont, ImageFilter
+FD = sys.argv[1] if len(sys.argv) > 1 else str(__import__("pathlib").Path(__file__).resolve().parent / "fonts") + "/"
+S = 2                      # 2x chizib, keyin kichraytiramiz (tiniq chiziqlar)
+W, H = 1280 * S, 720 * S
+NAVY = (7, 20, 48); LAPIS = (20, 52, 112); DEEP = (11, 30, 70)
+GOLD_D = (168, 122, 52); GOLD = (214, 174, 96); GOLD_L = (247, 226, 168); TURQ = (34, 168, 178); TURQ_D = (18, 110, 122)
+CREAM = (250, 244, 228)
+
+def F(name, size, w=None):
+    f = ImageFont.truetype(FD + name, size * S)
+    if w: f.set_variation_by_axes([w])
+    return f
+
+def star(cx, cy, r, inner=0.62, n=8, rot=0.0):
+    return [(cx + (r if i % 2 == 0 else r * inner) * math.cos(math.pi / n * i - math.pi / 2 + rot),
+             cy + (r if i % 2 == 0 else r * inner) * math.sin(math.pi / n * i - math.pi / 2 + rot)) for i in range(2 * n)]
+
+def gold_fill(size, vertical=True):
+    """Metall oltin gradient."""
+    w, h = size
+    g = Image.new("RGB", (1, 256))
+    stops = [(0, GOLD_D), (0.35, GOLD_L), (0.55, GOLD), (0.8, GOLD_D), (1, GOLD)]
+    for y in range(256):
+        t = y / 255
+        for (a, ca), (b, cb) in zip(stops, stops[1:]):
+            if a <= t <= b:
+                k = (t - a) / (b - a)
+                g.putpixel((0, y), tuple(int(ca[i] * (1 - k) + cb[i] * k) for i in range(3)))
+                break
+    return g.resize((w, h)) if vertical else g.rotate(90, expand=True).resize((w, h))
+
+def paste_gold(img, mask, glow=True):
+    if glow:
+        halo = mask.filter(ImageFilter.GaussianBlur(10 * S)).point(lambda v: int(v * 0.45))
+        img.paste(Image.new("RGB", img.size, (230, 180, 90)), (0, 0), halo)
+    bbox = mask.getbbox()
+    if not bbox: return
+    g = Image.new("RGB", img.size, GOLD)
+    g.paste(gold_fill((bbox[2] - bbox[0], bbox[3] - bbox[1])), bbox[:2])
+    img.paste(g, (0, 0), mask)
+
+def text_mask(xy, text, font, spacing=0, anchor="la"):
+    m = Image.new("L", (W, H), 0); d = ImageDraw.Draw(m)
+    if spacing:
+        x, y = xy
+        for c in text:
+            d.text((x, y), c, font=font, fill=255); x += d.textlength(c, font=font) + spacing * S
+    else:
+        d.text(xy, text, font=font, fill=255, anchor=anchor)
+    return m
+
+def background():
+    img = Image.new("RGB", (W, H))
+    # radial gradient (medalyon atrofida yorug'roq)
+    cx, cy = 0.27 * W, 0.5 * H
+    small = Image.new("RGB", (320, 180)); px = small.load()
+    for y in range(180):
+        for x in range(320):
+            t = min(1, math.hypot((x / 320 * W - cx) / W, (y / 180 * H - cy) / H) * 1.35)
+            c1, c2 = (34, 74, 150), NAVY
+            px[x, y] = tuple(int(c1[i] * (1 - t) + c2[i] * t) for i in range(3))
+    img = small.resize((W, H), Image.BICUBIC)
+    # girih naqsh to'ri
+    pat = Image.new("L", (W, H), 0); d = ImageDraw.Draw(pat)
+    step = 96 * S
+    for gy in range(-1, H // step + 2):
+        for gx in range(-1, W // step + 2):
+            x, y = gx * step, gy * step
+            d.polygon(star(x, y, 30 * S, 0.62), outline=255, width=S)
+            d.polygon(star(x + step / 2, y + step / 2, 14 * S, 0.5, n=4, rot=math.pi / 4), outline=255, width=S)
+            d.line([x + 30 * S, y, x + step - 30 * S, y], fill=110, width=S)
+            d.line([x, y + 30 * S, x, y + step - 30 * S], fill=110, width=S)
+    img.paste(Image.new("RGB", (W, H), (60, 100, 170)), (0, 0), pat.point(lambda v: int(v * 0.22)))
+    # vinyetka
+    vig = Image.new("L", (W, H), 0); ImageDraw.Draw(vig).ellipse([-W * 0.25, -H * 0.35, W * 1.25, H * 1.35], fill=255)
+    vig = vig.filter(ImageFilter.GaussianBlur(120 * S))
+    img = Image.composite(img, Image.new("RGB", (W, H), (3, 10, 28)), vig)
+    return img
+
+def frame(img):
+    m = Image.new("L", (W, H), 0); d = ImageDraw.Draw(m)
+    p = 30 * S
+    d.rectangle([p, p, W - p, H - p], outline=255, width=3 * S)
+    d.rectangle([p + 10 * S, p + 10 * S, W - p - 10 * S, H - p - 10 * S], outline=200, width=S)
+    for (cx, cy, sx, sy) in [(p, p, 1, 1), (W - p, p, -1, 1), (p, H - p, 1, -1), (W - p, H - p, -1, -1)]:
+        # burchak naqshi: kvadrat ichida yulduz + yoysimon chiziqlar
+        d.polygon(star(cx, cy, 24 * S, 0.5), fill=255)
+        d.polygon(star(cx, cy, 11 * S, 0.5), fill=0)
+        for k in (60, 90):
+            r = k * S
+            box = [cx - r, cy - r, cx + r, cy + r]
+            start = {(1, 1): 0, (-1, 1): 90, (-1, -1): 180, (1, -1): 270}[(sx, sy)]
+            d.arc(box, start, start + 90, fill=230, width=2 * S)
+    paste_gold(img, m, glow=False)
+
+def lens(cx, cy, a, r_in, r_out, hw, steps=24):
+    """Uchli bodomsimon gulbarg (islimiy)."""
+    ux, uy = math.sin(a), -math.cos(a); vx, vy = -uy, ux
+    left, right = [], []
+    for i in range(steps + 1):
+        t = i / steps; r = r_in + (r_out - r_in) * t; w = hw * math.sin(math.pi * t) ** 0.8
+        left.append((cx + ux * r + vx * w, cy + uy * r + vy * w)); right.append((cx + ux * r - vx * w, cy + uy * r - vy * w))
+    return left + right[::-1]
+
+def petal_layer(cx, cy, r_out, r_in, n, width, color, rot=0):
+    lay = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(lay)
+    for k in range(n):
+        d.polygon(lens(cx, cy, 2 * math.pi * k / n + rot, r_in, r_out, width), fill=color)
+    return lay
+
+def medallion(img, cx, cy, R):
+    base = img.convert("RGBA")
+    # yumshoq nur
+    glow = Image.new("L", (W, H), 0); ImageDraw.Draw(glow).ellipse([cx - R * 1.1, cy - R * 1.1, cx + R * 1.1, cy + R * 1.1], fill=120)
+    base.paste(Image.new("RGBA", (W, H), (60, 120, 200, 255)), (0, 0), glow.filter(ImageFilter.GaussianBlur(60 * S)))
+    # ichki disk
+    disk = Image.new("RGBA", (W, H), (0, 0, 0, 0)); dd = ImageDraw.Draw(disk)
+    dd.ellipse([cx - R * 0.93, cy - R * 0.93, cx + R * 0.93, cy + R * 0.93], fill=DEEP + (255,))
+    base.alpha_composite(disk)
+    # tashqi gulbarglar (islimiy rozetka)
+    base.alpha_composite(petal_layer(cx, cy, R * 0.92, R * 0.68, 24, R * 0.07, TURQ_D + (255,), rot=math.pi / 24))
+    base.alpha_composite(petal_layer(cx, cy, R * 0.88, R * 0.72, 24, R * 0.035, TURQ + (255,), rot=math.pi / 24))
+    base.alpha_composite(petal_layer(cx, cy, R * 0.66, R * 0.44, 16, R * 0.06, (30, 70, 148, 255)))
+    img.paste(base.convert("RGB"))
+    # oltin chiziqlar (maska -> oltin gradient)
+    m = Image.new("L", (W, H), 0); d = ImageDraw.Draw(m)
+    for rr, w in [(R, 4), (R * 0.96, 1), (R * 0.665, 2), (R * 0.43, 2)]:
+        d.ellipse([cx - rr, cy - rr, cx + rr, cy + rr], outline=255, width=w * S)
+    for k in range(72):  # nuqtali halqa
+        a = 2 * math.pi * k / 72; x, y = cx + R * 0.98 * math.cos(a), cy + R * 0.98 * math.sin(a)
+        d.ellipse([x - 2.2 * S, y - 2.2 * S, x + 2.2 * S, y + 2.2 * S], fill=255)
+    for k in range(16):  # tashqi kichik yulduzlar
+        a = 2 * math.pi * k / 16; x, y = cx + R * 1.09 * math.cos(a), cy + R * 1.09 * math.sin(a)
+        d.polygon(star(x, y, 11 * S if k % 2 == 0 else 7 * S, 0.5, rot=a), fill=255)
+    for k in range(24):
+        d.polygon(lens(cx, cy, 2 * math.pi * k / 24 + math.pi / 24, R * 0.68, R * 0.92, R * 0.07), outline=255, width=S)
+    d.polygon(star(cx, cy, R * 0.62, 0.72), outline=255, width=3 * S)
+    d.polygon(star(cx, cy, R * 0.62, 0.72, rot=math.pi / 8), outline=255, width=2 * S)
+    for k in range(8):  # girih chiziqlari
+        a = 2 * math.pi * k / 8
+        d.line([cx + R * 0.43 * math.cos(a), cy + R * 0.43 * math.sin(a), cx + R * 0.665 * math.cos(a), cy + R * 0.665 * math.sin(a)], fill=255, width=2 * S)
+    d.polygon(star(cx, cy, R * 0.36, 0.6), fill=255)
+    paste_gold(img, m)
+    d2 = ImageDraw.Draw(img)
+    d2.polygon(star(cx, cy, R * 0.30, 0.6), fill=TURQ_D)
+    d2.polygon(star(cx, cy, R * 0.24, 0.55, rot=math.pi / 8), fill=DEEP)
+    m2 = Image.new("L", (W, H), 0); ImageDraw.Draw(m2).polygon(star(cx, cy, R * 0.14, 0.5), fill=255)
+    paste_gold(img, m2, glow=False)
+
+def divider(img, x, y, length):
+    m = Image.new("L", (W, H), 0); d = ImageDraw.Draw(m)
+    d.line([x, y, x + length, y], fill=255, width=2 * S)
+    mid = x + length / 2
+    d.polygon(star(mid, y, 9 * S, 0.45, n=4), fill=255)
+    d.ellipse([x + length + 6 * S, y - 3 * S, x + length + 12 * S, y + 3 * S], fill=255)
+    paste_gold(img, m, glow=False)
+
+def make(out):
+    img = background()
+    frame(img)
+    medallion(img, int(0.235 * W), int(0.5 * H), int(222 * S))
+    x0 = int(590 * S)
+    paste_gold(img, text_mask((x0, 150 * S), "ALISHER NAVOIY NOMIDAGI", F("Montserrat[wght].ttf", 20, 600), spacing=6), glow=False)
+    d = ImageDraw.Draw(img)
+    title = F("PlayfairDisplay[wght].ttf", 86, 700)
+    # soya
+    sh = text_mask((x0 + 3 * S, 186 * S), "Navoi Zentrum", title).filter(ImageFilter.GaussianBlur(6 * S))
+    img.paste(Image.new("RGB", (W, H), (0, 0, 0)), (0, 0), sh.point(lambda v: int(v * 0.6)))
+    d.text((x0, 182 * S), "Navoi Zentrum", font=title, fill=CREAM)
+    paste_gold(img, text_mask((x0 + 4 * S, 290 * S), "Berlin", F("PlayfairDisplay-Italic[wght].ttf", 66, 600)))
+    divider(img, x0 + 4 * S, 396 * S, 250 * S)
+    d.text((x0 + 4 * S, 420 * S), "Ta'lim va madaniyat markazi", font=F("CormorantGaramond[wght].ttf", 38, 600), fill=(222, 230, 245))
+    f = F("Montserrat[wght].ttf", 18, 600); x = x0 + 4 * S; y = 500 * S
+    for tag in ["O'ZBEK TILI", "ADABIYOT", "MADANIYAT"]:
+        tw = sum(d.textlength(c, font=f) + 3 * S for c in tag)
+        m = Image.new("L", (W, H), 0)
+        ImageDraw.Draw(m).rounded_rectangle([x, y, x + tw + 34 * S, y + 42 * S], radius=21 * S, outline=255, width=2 * S)
+        paste_gold(img, m, glow=False)
+        xx = x + 17 * S
+        for c in tag:
+            d.text((xx, y + 11 * S), c, font=f, fill=GOLD_L); xx += d.textlength(c, font=f) + 3 * S
+        x += tw + 50 * S
+    d.text((x0 + 4 * S, 578 * S), "6–15 yoshli bolalar uchun", font=F("Montserrat[wght].ttf", 21, 400), fill=(160, 182, 218))
+    img.resize((1280, 720), Image.LANCZOS).save(out, quality=93)
+
+if __name__ == "__main__":
+    make(sys.argv[2] if len(sys.argv) > 2 else "/tmp/designs/saroy2.jpg")
+    print("ok")

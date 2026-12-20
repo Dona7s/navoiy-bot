@@ -122,10 +122,14 @@ if __name__ == "__main__":
     from bot.quiz import QUESTIONS
 
     OUT.mkdir(exist_ok=True)
-    from welcome_designs import design_a, design_b, design_c
-
     style = sys.argv[1].upper() if len(sys.argv) > 1 else WELCOME_STYLE
-    {"A": design_a, "B": design_b, "C": design_c}[style]().save(OUT / "welcome.jpg", quality=90)
+    if style == "A":
+        import welcome_saroy
+        welcome_saroy.FD = str(Path(__file__).resolve().parent / "fonts") + "/"
+        welcome_saroy.make(str(OUT / "welcome.jpg"))
+    else:
+        from welcome_designs import design_b, design_c
+        {"B": design_b, "C": design_c}[style]().save(OUT / "welcome.jpg", quality=90)
     avatar()
     for i, q in enumerate(QUESTIONS, 1):
         quiz_card(i, len(QUESTIONS), q.card_title, q.card_emoji, q.card_text)
