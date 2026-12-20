@@ -6,7 +6,7 @@
 set -euo pipefail
 
 REPO="${REPO:-Dona7s/navoiy-bot}"
-DIR=/opt/navoiy-bot
+DIR="${INSTALL_DIR:-/opt/navoiy-bot}"
 SERVICE=navoiy-bot
 RUN_USER="${SUDO_USER:-$(logname 2>/dev/null || echo root)}"
 HOME_DIR=$(getent passwd "$RUN_USER" | cut -d: -f6)
@@ -27,12 +27,17 @@ apt-get update -qq
 apt-get install -y -qq git python3 python3-venv python3-pip ca-certificates >/dev/null
 # Kichik serverlarda (1 GB RAM) xotira yetishi uchun swap
 if [ -z "$(swapon --show)" ] && [ ! -f /swapfile ]; then
-  fallocate -l 1G /swapfile && chmod 600 /swapfile && mkswap /swapfile >/dev/null && swapon /swapfile
-  echo '/swapfile none swap sw 0 0' >> /etc/fstab
+  { fallocate -l 1G /swapfile && chmod 600 /swapfile && mkswap /swapfile >/dev/null && swapon /swapfile \
+    && echo '/swapfile none swap sw 0 0' >> /etc/fstab; } || echo "(swap yaratilmadi — muhim emas)"
 fi
 
 say "2/6 Bot kodi GitHub'dan yuklanmoqda..."
 URL="https://github.com/$REPO.git"
+SRC=$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")/.." 2>/dev/null && pwd || true)
+if [ ! -d "$DIR/.git" ] && [ -n "$SRC" ] && [ -d "$SRC/.git" ] && [ -d "$SRC/bot" ] && [ "$SRC" != "$DIR" ]; then
+  # Skript yuklab olingan nusxa ichidan ishga tushirilgan (yopiq repo, token bilan)
+  cp -a "$SRC" "$DIR"
+fi
 if [ -d "$DIR/.git" ]; then
   git -C "$DIR" pull -q
 else
@@ -60,7 +65,8 @@ GOOGLE_CREDENTIALS_JSON="$(get_env GOOGLE_CREDENTIALS_JSON)"
 JSON_FILE=$(grep -l '"type": *"service_account"' "$HOME_DIR"/*.json 2>/dev/null | head -1 || true)
 if [ -n "$JSON_FILE" ]; then
   echo "Google kalit fayli topildi: $JSON_FILE"
-  GOOGLE_CREDENTIALS_JSON=$(python3 -c 'import json,sys; print(json.dumps(json.load(open(sys.argv[1]))))' "$JSON_FILE")
+  # base64 — .env faylida maxsus belgilar muammo qilmasligi uchun
+  GOOGLE_CREDENTIALS_JSON=$(python3 -c 'import base64,json,sys; print(base64.b64encode(json.dumps(json.load(open(sys.argv[1]))).encode()).decode())' "$JSON_FILE")
   mkdir -p "$DIR/secrets" && mv "$JSON_FILE" "$DIR/secrets/" && chmod 600 "$DIR/secrets/"*
 elif [ -z "$GOOGLE_CREDENTIALS_JSON" ]; then
   echo "Google kalit (.json) fayli topilmadi — Google Sheets'siz ishga tushadi (keyin qo'shish mumkin)."

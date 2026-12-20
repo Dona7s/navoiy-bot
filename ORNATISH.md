@@ -19,7 +19,7 @@ Bu qo'llanma dasturchi bo'lmagan odam uchun yozilgan. Hammasini bir marta, taxmi
 | Nima | Narx |
 |---|---|
 | Telegram bot, Google Sheets, GitHub | bepul |
-| Railway (botni 24/7 ishlatadigan server) | oyiga taxminan 5 $ |
+| Google Cloud server (bot 24/7 ishlaydigan joy) | server va disk bepul, IP manzil uchun oyiga taxminan 3,65 $ |
 | AI javoblar (ixtiyoriy) | 1 ta javob taxminan 1–2 sent, oyiga 500 ta savol uchun taxminan 5–10 $ |
 
 AI'siz ham bot to'liq ishlaydi: FAQ'dagi savollarga o'zi javob beradi, qolganini sizga yuboradi.
@@ -70,26 +70,81 @@ Bu qism biroz texnik, lekin faqat bir marta qilinadi:
 
 Kod yopiq (private) repoga joylangan: [github.com/Dona7s/navoiy-bot](https://github.com/Dona7s/navoiy-bot). Bu qadamda sizdan hech narsa talab qilinmaydi.
 
-> Maxfiy kalitlarni (token, JSON) hech qachon GitHub'ga yuklamang. Ular faqat Railway **Variables** bo'limida turadi.
+> Maxfiy kalitlarni (token, JSON) hech qachon GitHub'ga yuklamang. Ular faqat serverdagi sozlamalarda turadi.
 
-## 5-qadam. Railway'da ishga tushirish (24/7)
+## 5-qadam. Google Cloud serverida ishga tushirish (24/7)
 
-1. [railway.com](https://railway.com) saytiga kiring va **Login with GitHub** ni bosing.
-2. **Hobby** tarifini tanlang (oyiga 5 $, karta kerak bo'ladi).
-3. **New Project → Deploy from GitHub repo** ni bosib, `navoiy-bot` repo'sini tanlang. Railway `Dockerfile`ni o'zi topib, botni ishga tushiradi.
-4. Loyiha ichida servisni bosib, **Variables** bo'limiga quyidagilarni qo'shing:
+Bu qadam taxminan 30 daqiqa vaqt oladi. Hammasi brauzerda qilinadi.
 
-| O'zgaruvchi | Qiymat |
+### 5.1. To'lov kartasini ulash
+1. [console.cloud.google.com](https://console.cloud.google.com) saytini oching va yuqoridan 3-qadamda yaratgan `navoi-bot` loyihasini tanlang.
+2. Menyudan **Billing** bo'limiga kiring va bank kartangizni ulang. Yangi foydalanuvchilarga Google odatda 90 kunlik 300 $ bonus beradi, shuning uchun dastlabki oylarda IP manzil uchun ham pul yechilmaydi.
+3. **Tavsiya:** **Billing → Budgets & alerts → Create budget** ni bosing va 5 $ chegara qo'ying. Xarajat bu chegaradan oshsa, emailingizga xabar keladi.
+
+### 5.2. Server yaratish
+1. Menyudan **Compute Engine → VM instances** ga o'ting. Birinchi marta kirganingizda **Enable** tugmasi chiqsa, bosing.
+2. **Create instance** ni bosing va quyidagilarni to'ldiring. Bu sozlamalar bepul bo'lishi uchun **juda muhim**:
+
+| Maydon | Qiymat |
 |---|---|
-| `BOT_TOKEN` | BotFather bergan token |
-| `GOOGLE_SHEET_ID` | 3.1-qadamdagi ID |
-| `GOOGLE_CREDENTIALS_JSON` | JSON faylning butun matni |
-| `ADMIN_CHAT_ID` | hozircha bo'sh qoldiring |
-| `ANTHROPIC_API_KEY` | ixtiyoriy, 7-qadamga qarang |
+| Name | `navoiy-bot` |
+| Region | `us-central1 (Iowa)` (faqat `us-central1`, `us-west1` yoki `us-east1` bepul) |
+| Machine type | **E2** seriyasi → `e2-micro` |
+| Boot disk (OS and storage → Change) | Operatsion tizim: **Debian** (12 yoki 13). Disk turi: **Standard persistent disk**. Hajmi: **20 GB** |
 
-5. **Deploy** ni bosing va 1–2 daqiqa kuting. **Deployments → View logs** bo'limida `Google Sheets ulandi` va `Start polling` yozuvlari chiqsa, hammasi joyida.
-6. Admin guruhingizga `/id` deb yozing. Bot `Chat ID: -100...` raqamini yuboradi. Shu raqamni `ADMIN_CHAT_ID` ga yozing, bot o'zi qayta ishga tushadi.
-7. **Tavsiya:** servisga **Volume** qo'shing (**Settings → Volumes → Mount path:** `/app/data`). Shunda bot qayta ishga tushganda ham foydalanuvchilar tanlagan til va CSV zaxira nusxa saqlanib qoladi.
+   ⚠️ Disk turini albatta **Standard** qiling. Standart holatda "Balanced" tanlangan bo'ladi va u pullik.
+3. Qolgan sozlamalarga tegmang va **Create** ni bosing. Bir daqiqadan keyin ro'yxatda yashil ✅ belgisi chiqadi.
+
+### 5.3. Serverga GitHub'dan kodni olish ruxsatini berish
+Repo yopiq (private) bo'lgani uchun server kodni olishi uchun "kalit" kerak. Quyidagi ikki yo'ldan birini tanlang:
+
+**A) Eng oson yo'l: repo'ni ochiq (public) qilish.** Kodda hech qanday maxfiy narsa yo'q, tokenlar faqat serverda saqlanadi. Buning uchun [repo sozlamalari](https://github.com/Dona7s/navoiy-bot/settings) sahifasining eng pastida **Change visibility → Make public** ni bosing.
+
+**B) Yopiq qoldirish: token yaratish.**
+1. GitHub'da **Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token** ga o'ting.
+2. Name: `navoiy-server`. Expiration: **1 yil**.
+3. Repository access bo'limida **Only select repositories** ni tanlang va `navoiy-bot` ni belgilang.
+4. Permissions bo'limida **Contents: Read-only** ni tanlang, keyin **Generate token** ni bosing va tokenni nusxalang.
+
+### 5.4. Serverga kirish va Google kalitini yuklash
+1. VM ro'yxatida `navoiy-bot` qatoridagi **SSH** tugmasini bosing. Yangi qora oyna ochiladi, bu serverning "buyruq oynasi".
+2. Oynaning yuqori o'ng burchagidagi **⬆ UPLOAD FILE** tugmasini bosing va 3-qadamda yuklab olgan Google `.json` kalit faylini tanlang.
+
+### 5.5. O'rnatish buyrug'i
+Qaysi yo'lni tanlaganingizga qarab, quyidagi buyruqni nusxalab, qora oynaga qo'ying (sichqonchaning o'ng tugmasi yoki **Ctrl+V**) va **Enter** ni bosing.
+
+**A yo'li** (repo ochiq bo'lsa):
+```
+curl -fsSL https://raw.githubusercontent.com/Dona7s/navoiy-bot/main/deploy/install.sh | sudo bash
+```
+
+**B yo'li** (token bilan). `TOKEN` so'zining o'rniga o'z tokeningizni qo'ying:
+```
+git clone https://TOKEN@github.com/Dona7s/navoiy-bot.git && sudo bash navoiy-bot/deploy/install.sh
+```
+(Agar `git: command not found` degan xato chiqsa, avval `sudo apt-get install -y git` buyrug'ini bajaring.)
+
+Skript bir necha savol beradi. Har bir javobni yozib, **Enter** ni bosing:
+- **BOT_TOKEN**: BotFather bergan tokenni qo'ying.
+- **ADMIN_CHAT_ID**: hozircha bo'sh qoldirib, **Enter** ni bosing.
+- **GOOGLE_SHEET_ID**: 3.1-qadamdagi ID'ni qo'ying.
+- **Anthropic API kaliti**: hozircha bo'sh qoldirib, **Enter** ni bosing.
+
+3–5 daqiqadan keyin oynada **✅ Bot ishlayapti!** degan yozuv chiqadi.
+
+### 5.6. Admin guruh ID'sini qo'shish
+1. Telegram'da admin guruhingizga `/id` deb yozing. Bot `Chat ID: -100...` raqamini yuboradi.
+2. SSH oynasida o'rnatish buyrug'ini **qayta** ishga tushiring. A yo'lida xuddi o'sha `curl ...` buyrug'ini, B yo'lida `sudo bash navoiy-bot/deploy/install.sh` buyrug'ini yozasiz.
+3. Oldin kiritgan javoblar qavs ichida ko'rsatiladi, ularni o'zgartirmaslik uchun shunchaki **Enter** ni bosing. Faqat **ADMIN_CHAT_ID** savoliga guruh raqamini yozing.
+
+### Foydali buyruqlar (SSH oynasida)
+| Nima uchun | Buyruq |
+|---|---|
+| Botning jurnalini ko'rish (chiqish uchun Ctrl+C) | `sudo journalctl -u navoiy-bot -f` |
+| Botni qayta ishga tushirish | `sudo systemctl restart navoiy-bot` |
+| Sozlamalarni o'zgartirish (masalan, AI kalitini qo'shish) | o'rnatish buyrug'ini qayta ishga tushiring |
+
+Server o'chib-yonsa ham bot o'zi qayta ishga tushadi. GitHub'da biror narsani o'zgartirsangiz, server buni **5 daqiqa ichida** o'zi olib, botni yangilaydi.
 
 ## 6-qadam. Sinab ko'ring ✅
 
@@ -107,7 +162,7 @@ AI yoqilganda bot erkin yozilgan savollarga ham (masalan: *"5 yoshli bolam bor, 
 
 1. [platform.claude.com](https://platform.claude.com) saytida ro'yxatdan o'ting va balansni to'ldiring (masalan, 10 $).
 2. **API Keys → Create Key** ni bosing va kalitni nusxalang.
-3. Railway **Variables** bo'limiga `ANTHROPIC_API_KEY` qo'shing.
+3. SSH oynasida o'rnatish buyrug'ini qayta ishga tushiring va AI kaliti savoliga shu kalitni qo'ying.
 4. Xarajatni nazorat qilish uchun `AI_DAILY_LIMIT` bir odamga kuniga nechta AI javob berilishini belgilaydi (standart: 30). Console'da oylik limit ham qo'yishingiz mumkin.
 
 Bot standart holatda eng aqlli model `claude-opus-5-5` dan foydalanadi. Xarajatni yanada kamaytirmoqchi bo'lsangiz, `AI_MODEL=claude-haiku-5-5` o'zgaruvchisini qo'shing. Bu model ancha arzon, oddiy savollarga ham yaxshi javob beradi.
@@ -123,7 +178,7 @@ Barcha savol va javoblar Google Sheets'dagi **"Savollar"** varag'ida saqlanadi. 
 **Narx, manzil, FAQ'ni o'zgartirish:**
 1. GitHub'da `navoiy-bot` repo'sini oching va `content.yaml` faylini tanlang.
 2. Qalam ✏️ belgisini bosib, matnni o'zgartiring. Faqat qo'shtirnoq ichidagi matnlarni o'zgartiring.
-3. **Commit changes** ni bosing. Railway botni 1–2 daqiqada o'zi yangilaydi.
+3. **Commit changes** ni bosing. Server botni 5 daqiqa ichida o'zi yangilaydi.
 4. `[TAXMINIY]` deb belgilangan barcha joylarni (narxlar, manzil, telefon, jadval) aniq ma'lumot bilan almashtirishni unutmang.
 
 **Statistika:** admin guruhga `/stats` deb yozsangiz, nechta ariza va savol kelganini ko'rasiz.
@@ -142,13 +197,13 @@ Barcha savol va javoblar Google Sheets'dagi **"Savollar"** varag'ida saqlanadi. 
 
 - Anketa to'ldirishdan oldin bot rozilik so'raydi. Rozilik bo'lmasa, ma'lumot saqlanmaydi.
 - `/privacy` buyrug'i orqali foydalanuvchi ma'lumotlarini o'chirishni so'rashi mumkin. So'rov admin guruhga keladi va siz tegishli qatorlarni Google Sheets'dan 30 kun ichida qo'lda o'chirasiz.
-- Markaz rasmiy tashkilot sifatida veb-sayt yoki Telegram kanalida **Datenschutzerklärung** (maxfiylik siyosati) e'lon qilishi kerak. Unda ma'lumotlar Telegram, Google va (AI yoqilgan bo'lsa) Anthropic serverlarida qayta ishlanishi ko'rsatilishi lozim. Buni mutaxassis bilan tekshirtirib olish tavsiya etiladi.
+- Markaz rasmiy tashkilot sifatida veb-sayt yoki Telegram kanalida **Datenschutzerklärung** (maxfiylik siyosati) e'lon qilishi kerak. Unda ma'lumotlar Telegram, Google (server AQShda joylashgan) va (AI yoqilgan bo'lsa) Anthropic serverlarida qayta ishlanishi ko'rsatilishi lozim. Buni mutaxassis bilan tekshirtirib olish tavsiya etiladi.
 
 ## Muammo bo'lsa
 
 | Belgisi | Sababi va yechimi |
 |---|---|
-| Bot javob bermayapti | Railway → Deployments → logs'ni oching. `BOT_TOKEN` to'g'ri yozilganini tekshiring. |
+| Bot javob bermayapti | SSH oynasida `sudo journalctl -u navoiy-bot -n 50` buyrug'i bilan jurnalni ko'ring. `BOT_TOKEN` to'g'ri kiritilganini tekshiring. |
 | Admin guruhga xabar kelmayapti | `ADMIN_CHAT_ID` minus belgisi bilan to'liq yozilganini va bot guruhda a'zo ekanini tekshiring. |
 | Sheets'ga yozilmayapti | Jadvalni service account email'iga **Editor** sifatida ulashganingizni, ikkala API yoqilganini tekshiring. Bu holatda ham arizalar admin guruhga baribir keladi. |
 | Reply qilganda javob bormayapti | Aynan bot yuborgan xabarga (`#ID...` yozuvi bor xabarga) reply qiling. |
@@ -163,7 +218,8 @@ bot/handlers/       ← bot mantiqi
 bot/ai.py           ← AI yordamchi
 tests/              ← avtomatik testlar
 .env.example        ← sozlamalar namunasi
-Dockerfile          ← Railway uchun
+deploy/install.sh   ← serverga o'rnatish skripti
+Dockerfile          ← Railway/Docker uchun (zaxira variant)
 ```
 
 Kompyuterda sinash (dasturchilar uchun): `pip install -r requirements.txt`, `.env.example` faylini `.env` ga nusxalab to'ldiring va `python -m bot.main` buyrug'ini ishga tushiring. Testlar: `pip install pytest && python -m pytest tests`.
