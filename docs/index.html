@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Montserrat:wght@400;500;600&family=Cormorant+Garamond:ital,wght@0,500;1,500&display=swap" rel="stylesheet">
 <style>
-  /* Ranglar: ?theme=yashil|osmon|firuza|firuza-oq|lavanda|shaftoli|pushti|qaymoq|tun (standart — <body data-theme>) */
+  /* Ranglar: ?theme=yashil|osmon|firuza|firuza-oq|lavanda|shaftoli|pushti|qaymoq|tun|bayroq (standart — <body data-theme>) */
   [data-theme="yashil"] {
     --ivory: #ecf7ef; --card: #ffffff; --ink: #163d2a; --ink2: #2f5c44; --muted: #6d8f7b;
     --gold: #2f9461; --line: #cfe6d7; --err: #c0362c; --btn1: #5cc08a; --btn2: #1f7a4d;
@@ -74,6 +74,19 @@
     --glow: #3a2e55; --frame: #f3dc9a;
     --pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%23e5c27a' stroke-opacity='.12' stroke-width='1'%3E%3Cpath d='M32 6l7 19 19 7-19 7-7 19-7-19-19-7 19-7z'/%3E%3Ccircle cx='32' cy='32' r='5'/%3E%3C/g%3E%3C/svg%3E");
   }
+  /* O'zbekiston bayrog'i: ko'k #0099B5, oq, yashil #1EB53A, qizil #CE1126 */
+  [data-theme="bayroq"] {
+    --ivory: #f3f9fb; --card: #ffffff; --ink: #0c2d48; --ink2: #24506a; --muted: #6a8794;
+    --gold: #0090ab; --line: #d2e7ee; --err: #ce1126; --btn1: #27c0dc; --btn2: #0085a3;
+    --on: #ffffff; --input: #f7fcfd; --city1: #2cc34a; --city2: #14892c; --shade: 0, 110, 140;
+    --glow: #ffffff; --frame: #ffffff;
+    --pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%230099b5' stroke-opacity='.13' stroke-width='1'%3E%3Cpath d='M32 6l7 19 19 7-19 7-7 19-7-19-19-7 19-7z'/%3E%3Ccircle cx='32' cy='32' r='5'/%3E%3C/g%3E%3C/svg%3E");
+  }
+  [data-theme="bayroq"] .submit { background: linear-gradient(160deg, #34c853, #12872b); box-shadow: 0 8px 20px rgba(20, 135, 45, .3); }
+  .flag { display: none; height: 22px; background: linear-gradient(180deg,
+      #0099b5 0 8px, #ce1126 8px 9.5px, #fff 9.5px 12.5px, #ce1126 12.5px 14px, #1eb53a 14px 22px); }
+  [data-theme="bayroq"] .flag { display: block; }
+  .flag.bottom { margin-top: 18px; }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { margin: 0; }
   body {
@@ -172,7 +185,8 @@
   footer { text-align: center; color: var(--gold); margin-top: 14px; letter-spacing: .4em; }
 </style>
 </head>
-<body data-theme="yashil">
+<body data-theme="bayroq">
+<div class="flag"></div>
 <div class="wrap">
   <div class="langs" id="langs"></div>
   <header>
@@ -186,6 +200,7 @@
   <form id="form" novalidate></form>
   <footer>✦ ✦ ✦</footer>
 </div>
+<div class="flag bottom"></div>
 
 <script>
 (() => {

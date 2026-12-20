@@ -24,6 +24,10 @@ PALETTES = {
     "firuza_oq": dict(bg1=(253, 253, 250), bg2=(206, 234, 234), pattern=(36, 160, 170), vig=(186, 220, 222), deep=(12, 92, 112),
                     title=(14, 52, 70), sub=(30, 82, 98), muted=(90, 126, 136), tag=(13, 111, 134), shadow=0.15,
                     dark_gold=True),
+    # O'zbekiston bayrog'i: ko'k #0099B5, oq, yashil #1EB53A, qizil chiziqlar #CE1126
+    "bayroq":  dict(bg1=(255, 255, 255), bg2=(220, 238, 244), pattern=(0, 153, 181), vig=(200, 226, 234), deep=(0, 112, 140),
+                    title=(12, 45, 72), sub=(20, 78, 104), muted=(88, 122, 136), tag=(0, 122, 150), shadow=0.15,
+                    dark_gold=True, flag=True),
     "osmon":   dict(bg1=(240, 248, 254), bg2=(190, 222, 245), pattern=(120, 176, 222), vig=(150, 192, 228), deep=(22, 66, 110),
                     title=(18, 53, 84), sub=(40, 84, 122), muted=(92, 128, 160), tag=(31, 103, 168), shadow=0.15,
                     dark_gold=True),

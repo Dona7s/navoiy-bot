@@ -1,6 +1,6 @@
 """Kirish rasmi: "Saroy" uslubi + Navoiy portreti (oltin ravoq ichida).
 
-Ishlatish:  python tools/welcome_portrait.py PORTRET.jpg assets/welcome.jpg [lapis|zumrad|bordo|ivory|osmon|firuza|firuza_oq]
+Ishlatish:  python tools/welcome_portrait.py PORTRET.jpg assets/welcome.jpg [lapis|zumrad|bordo|ivory|osmon|firuza|firuza_oq|bayroq]
 """
 import math
 import sys
@@ -34,6 +34,8 @@ def arch_points(x0, x1, ytop, yspring, ybot, steps=40):
 
 def make(portrait_path: str | None, out: str) -> None:
     img = ws.background()
+    if ws.P.get("flag"):
+        flag_ribbons(img)
     ws.frame(img)
     # --- ravoq (portret oynasi) ---
     ax0, ax1 = 120 * S, 470 * S
@@ -91,6 +93,20 @@ def make(portrait_path: str | None, out: str) -> None:
     # --- matn (o'ng tomon) ---
     ws.right_text(img, int(560 * S))
     img.resize((1280, 720), Image.LANCZOS).save(out, quality=93)
+
+
+FLAG = [((0, 153, 181), 9), ((206, 17, 38), 2), ((255, 255, 255), 4), ((206, 17, 38), 2), ((30, 181, 58), 9)]
+
+
+def flag_ribbons(img):
+    """Yuqori va pastki chetda O'zbekiston bayrog'i ranglaridagi lenta."""
+    d = ImageDraw.Draw(img)
+    total = sum(h for _, h in FLAG) * S
+    for y0 in (0, H - total):
+        y = y0
+        for color, h in FLAG:
+            d.rectangle([0, y, W, y + h * S], fill=color)
+            y += h * S
 
 
 def ImageChopsDiff(mask):
