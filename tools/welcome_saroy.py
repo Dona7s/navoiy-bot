@@ -157,11 +157,8 @@ def divider(img, x, y, length):
     d.ellipse([x + length + 6 * S, y - 3 * S, x + length + 12 * S, y + 3 * S], fill=255)
     paste_gold(img, m, glow=False)
 
-def make(out):
-    img = background()
-    frame(img)
-    medallion(img, int(0.235 * W), int(0.5 * H), int(222 * S))
-    x0 = int(590 * S)
+def right_text(img, x0):
+    """O'ng tomondagi yozuvlar (sarlavha, Berlin, teglar)."""
     paste_gold(img, text_mask((x0, 150 * S), "ALISHER NAVOIY NOMIDAGI", F("Montserrat[wght].ttf", 20, 600), spacing=6), glow=False)
     d = ImageDraw.Draw(img)
     title = F("PlayfairDisplay[wght].ttf", 86, 700)
@@ -183,6 +180,13 @@ def make(out):
             d.text((xx, y + 11 * S), c, font=f, fill=GOLD_L); xx += d.textlength(c, font=f) + 3 * S
         x += tw + 50 * S
     d.text((x0 + 4 * S, 578 * S), "6–15 yoshli bolalar uchun", font=F("Montserrat[wght].ttf", 21, 400), fill=(160, 182, 218))
+
+
+def make(out):
+    img = background()
+    frame(img)
+    medallion(img, int(0.235 * W), int(0.5 * H), int(222 * S))
+    right_text(img, int(590 * S))
     img.resize((1280, 720), Image.LANCZOS).save(out, quality=93)
 
 if __name__ == "__main__":
