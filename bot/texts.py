@@ -14,20 +14,20 @@ T: dict[str, dict[str, str]] = {
         "de": "Tilni tanlang / Выберите язык / Sprache wählen:",
     },
     "welcome": {
-        "uz": "Assalomu alaykum! 👋\n\n<b>Navoi Zentrum Berlin</b>ga xush kelibsiz — Germaniyada o'sayotgan "
-              "bolalar uchun o'zbek tili va madaniyati markazi.\n\n"
+        "uz": "Assalomu alaykum! 👋\n\n<b>Alisher Navoiy nomidagi ta'lim va madaniyat markazi</b>ga xush kelibsiz! 🇺🇿\n"
+              "Berlinda, Germaniyada o'sayotgan bolalar uchun o'zbek tili va madaniyati darslari.\n\n"
               "📚 Kurslar va narxlar bilan tanishing\n"
               "🧩 Farzandingiz darajasini 2 daqiqada aniqlang\n"
               "📝 Bepul sinov darsiga yoziling\n\n"
               "Savolingiz bo'lsa — shunchaki yozing 😊",
-        "ru": "Здравствуйте! 👋\n\nДобро пожаловать в <b>Navoi Zentrum Berlin</b> — центр узбекского языка "
-              "и культуры для детей, растущих в Германии.\n\n"
+        "ru": "Здравствуйте! 👋\n\nДобро пожаловать в <b>Центр образования и культуры имени Алишера Навои</b>! 🇺🇿\n"
+              "Уроки узбекского языка и культуры в Берлине для детей, растущих в Германии.\n\n"
               "📚 Узнайте о курсах и ценах\n"
               "🧩 Определите уровень ребёнка за 2 минуты\n"
               "📝 Запишитесь на бесплатное пробное занятие\n\n"
               "Есть вопрос — просто напишите 😊",
-        "de": "Herzlich willkommen! 👋\n\nDas ist <b>Navoi Zentrum Berlin</b> — das Zentrum für usbekische Sprache "
-              "und Kultur für Kinder, die in Deutschland aufwachsen.\n\n"
+        "de": "Herzlich willkommen! 👋\n\nSchön, dass Sie da sind — im <b>Alisher-Navoi-Zentrum für Bildung und Kultur</b>! 🇺🇿\n"
+              "Usbekisch-Unterricht und Kultur in Berlin für Kinder, die in Deutschland aufwachsen.\n\n"
               "📚 Kurse und Preise entdecken\n"
               "🧩 Niveau Ihres Kindes in 2 Minuten testen\n"
               "📝 Zur kostenlosen Probestunde anmelden\n\n"
@@ -321,6 +321,11 @@ T: dict[str, dict[str, str]] = {
         "de": "Diese Anmeldung ist nicht mehr aktiv.",
     },
     # ---------- Bot profili (Telegram'da "Start"dan oldin ko'rinadi) ----------
+    "bot_name": {
+        "uz": "Alisher Navoiy nomidagi ta'lim va madaniyat markazi",
+        "ru": "Центр образования и культуры имени Алишера Навои",
+        "de": "Alisher-Navoi-Zentrum für Bildung und Kultur",
+    },
     "bot_description": {
         "uz": "🏛 Alisher Navoiy nomidagi ta'lim va madaniyat markazi, Berlin.\n\n"
               "Germaniyadagi 6–15 yoshli bolalar uchun o'zbek tili, adabiyoti va madaniyati darslari.\n\n"

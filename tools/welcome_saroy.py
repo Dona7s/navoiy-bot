@@ -54,7 +54,9 @@ def gold_fill(size, vertical=True):
     w, h = size
     g = Image.new("RGB", (1, 256))
     stops = [(0, GOLD_D), (0.35, GOLD_L), (0.55, GOLD), (0.8, GOLD_D), (1, GOLD)]
-    if P.get("dark_gold"):  # och fonda o'qilishi uchun to'qroq oltin
+    if P.get("flag"):  # bayroq uslubi: oltin o'rniga bayroqdagi ko'k (#0099B5)
+        stops = [(0, (0, 104, 132)), (0.4, (0, 153, 181)), (0.6, (24, 132, 160)), (1, (0, 96, 124))]
+    elif P.get("dark_gold"):  # och fonda o'qilishi uchun to'qroq oltin
         stops = [(0, (112, 72, 24)), (0.4, (170, 120, 44)), (0.6, (138, 92, 34)), (1, (104, 66, 22))]
     for y in range(256):
         t = y / 255
@@ -74,6 +76,25 @@ def paste_gold(img, mask, glow=True):
     g = Image.new("RGB", img.size, GOLD)
     g.paste(gold_fill((bbox[2] - bbox[0], bbox[3] - bbox[1])), bbox[:2])
     img.paste(g, (0, 0), mask)
+
+def paste_grad(img, mask, top, bottom):
+    """Maskani yuqoridan pastga ikki rangli gradient bilan bo'yash."""
+    bbox = mask.getbbox()
+    if not bbox: return
+    w, h = bbox[2] - bbox[0], bbox[3] - bbox[1]
+    g = Image.new("RGB", (1, 2)); g.putpixel((0, 0), top); g.putpixel((0, 1), bottom)
+    layer = Image.new("RGB", img.size, top)
+    layer.paste(g.resize((w, h), Image.BILINEAR), bbox[:2])
+    img.paste(layer, (0, 0), mask)
+
+def fit(text, name, size, w, max_w):
+    """Matn max_w ga sig'maguncha shriftni kichraytiradi."""
+    while size > 20:
+        f = F(name, size, w)
+        if ImageDraw.Draw(Image.new("L", (1, 1))).textlength(text, font=f) <= max_w:
+            return f
+        size -= 2
+    return F(name, size, w)
 
 def text_mask(xy, text, font, spacing=0, anchor="la"):
     m = Image.new("L", (W, H), 0); d = ImageDraw.Draw(m)
@@ -192,18 +213,23 @@ def divider(img, x, y, length):
     paste_gold(img, m, glow=False)
 
 def right_text(img, x0):
-    """O'ng tomondagi yozuvlar (sarlavha, Berlin, teglar)."""
-    paste_gold(img, text_mask((x0, 150 * S), "ALISHER NAVOIY NOMIDAGI", F("Montserrat[wght].ttf", 20, 600), spacing=6), glow=False)
+    """O'ng tomondagi yozuvlar: Alisher Navoiy nomidagi / Ta'lim va madaniyat markazi / Berlin / teglar."""
+    max_w = W - 70 * S - x0
+    paste_gold(img, text_mask((x0, 128 * S), "ALISHER NAVOIY NOMIDAGI", F("Montserrat[wght].ttf", 22, 600), spacing=6), glow=False)
     d = ImageDraw.Draw(img)
-    title = F("PlayfairDisplay[wght].ttf", 86, 700)
-    # soya
-    sh = text_mask((x0 + 3 * S, 186 * S), "Navoi Zentrum", title).filter(ImageFilter.GaussianBlur(6 * S))
-    img.paste(Image.new("RGB", (W, H), (0, 0, 0)), (0, 0), sh.point(lambda v: int(v * P["shadow"])))
-    d.text((x0, 182 * S), "Navoi Zentrum", font=title, fill=P["title"])
-    paste_gold(img, text_mask((x0 + 4 * S, 290 * S), "Berlin", F("PlayfairDisplay-Italic[wght].ttf", 66, 600)))
-    divider(img, x0 + 4 * S, 396 * S, 250 * S)
-    d.text((x0 + 4 * S, 420 * S), "Ta'lim va madaniyat markazi", font=F("CormorantGaramond[wght].ttf", 38, 600), fill=P["sub"])
-    f = F("Montserrat[wght].ttf", 18, 600); x = x0 + 4 * S; y = 500 * S
+    title = fit("Ta'lim va madaniyat", "PlayfairDisplay[wght].ttf", 70, 700, max_w)
+    for i, line in enumerate(["Ta'lim va madaniyat", "markazi"]):
+        y = 166 * S + i * 84 * S
+        sh = text_mask((x0 + 3 * S, y + 4 * S), line, title).filter(ImageFilter.GaussianBlur(6 * S))
+        img.paste(Image.new("RGB", (W, H), (0, 0, 0)), (0, 0), sh.point(lambda v: int(v * P["shadow"])))
+        d.text((x0, y), line, font=title, fill=P["title"])
+    berlin = text_mask((x0 + 4 * S, 340 * S), "Berlin", F("PlayfairDisplay-Italic[wght].ttf", 56, 600))
+    if P.get("flag"):  # bayroqdagi yashil
+        paste_grad(img, berlin, (46, 196, 74), (16, 130, 44))
+    else:
+        paste_gold(img, berlin)
+    divider(img, x0 + 4 * S, 440 * S, 250 * S)
+    f = F("Montserrat[wght].ttf", 18, 600); x = x0 + 4 * S; y = 474 * S
     for tag in ["O'ZBEK TILI", "ADABIYOT", "MADANIYAT"]:
         tw = sum(d.textlength(c, font=f) + 3 * S for c in tag)
         m = Image.new("L", (W, H), 0)
@@ -213,8 +239,7 @@ def right_text(img, x0):
         for c in tag:
             d.text((xx, y + 11 * S), c, font=f, fill=P["tag"]); xx += d.textlength(c, font=f) + 3 * S
         x += tw + 50 * S
-    d.text((x0 + 4 * S, 578 * S), "6–15 yoshli bolalar uchun", font=F("Montserrat[wght].ttf", 21, 400), fill=P["muted"])
-
+    d.text((x0 + 4 * S, 552 * S), "6–15 yoshli bolalar uchun", font=F("Montserrat[wght].ttf", 21, 400), fill=P["muted"])
 
 def make(out):
     img = background()

@@ -44,6 +44,11 @@ async def set_profile(bot: Bot) -> None:
     """Bot tavsifini 3 tilda o'rnatadi ("Start"dan oldin ko'rinadigan matn)."""
     for lang in ("uz", "ru", "de"):
         code = None if lang == "uz" else lang
+        try:  # bot nomi (faqat o'zgargan bo'lsa — Telegram buni tez-tez o'zgartirishni cheklaydi)
+            if (await bot.get_my_name(language_code=code)).name != t("bot_name", lang):
+                await bot.set_my_name(t("bot_name", lang), language_code=code)
+        except Exception:
+            logging.exception("Bot nomini o'rnatib bo'lmadi (%s)", lang)
         try:
             await bot.set_my_description(t("bot_description", lang), language_code=code)
             await bot.set_my_short_description(t("bot_short", lang), language_code=code)

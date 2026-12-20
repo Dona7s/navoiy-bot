@@ -324,7 +324,7 @@
  "ui": {
   "uz": {
    "kicker": "Alisher Navoiy nomidagi",
-   "title": "Navoi Zentrum",
+   "title": "Ta'lim va madaniyat markazi",
    "city": "Berlin",
    "subtitle": "Farzandingizni o'zbek tili darslariga yozdiring",
    "sec_parent": "Ota-ona",
@@ -344,9 +344,9 @@
    "outside": "Bu anketani bot ichidan oching: @NavoiZentrumBot"
   },
   "ru": {
-   "kicker": "Центр имени Алишера Навои",
-   "title": "Navoi Zentrum",
-   "city": "Berlin",
+   "kicker": "Имени Алишера Навои",
+   "title": "Центр образования и культуры",
+   "city": "Берлин",
    "subtitle": "Запишите ребёнка на уроки узбекского языка",
    "sec_parent": "Родитель",
    "sec_child": "Ребёнок",
@@ -365,8 +365,8 @@
    "outside": "Откройте анкету внутри бота: @NavoiZentrumBot"
   },
   "de": {
-   "kicker": "Alisher-Navoi-Zentrum",
-   "title": "Navoi Zentrum",
+   "kicker": "Alisher Navoi",
+   "title": "Zentrum für Bildung und Kultur",
    "city": "Berlin",
    "subtitle": "Melden Sie Ihr Kind zum Usbekisch-Unterricht an",
    "sec_parent": "Eltern",

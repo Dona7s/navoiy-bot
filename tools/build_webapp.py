@@ -26,7 +26,7 @@ SECTIONS = [
 
 UI = {
     "uz": {
-        "kicker": "Alisher Navoiy nomidagi", "title": "Navoi Zentrum", "city": "Berlin",
+        "kicker": "Alisher Navoiy nomidagi", "title": "Ta'lim va madaniyat markazi", "city": "Berlin",
         "subtitle": "Farzandingizni o'zbek tili darslariga yozdiring",
         "sec_parent": "Ota-ona", "sec_child": "Farzand", "sec_lessons": "Darslar", "sec_extra": "Qo'shimcha",
         "other": "Boshqa…", "other_ph": "O'zingiz yozing", "optional": "ixtiyoriy",
@@ -37,7 +37,7 @@ UI = {
         "need_consent": "Rozilik belgisini qo'ying", "outside": "Bu anketani bot ichidan oching: @NavoiZentrumBot",
     },
     "ru": {
-        "kicker": "Центр имени Алишера Навои", "title": "Navoi Zentrum", "city": "Berlin",
+        "kicker": "Имени Алишера Навои", "title": "Центр образования и культуры", "city": "Берлин",
         "subtitle": "Запишите ребёнка на уроки узбекского языка",
         "sec_parent": "Родитель", "sec_child": "Ребёнок", "sec_lessons": "Занятия", "sec_extra": "Дополнительно",
         "other": "Другое…", "other_ph": "Напишите сами", "optional": "необязательно",
@@ -48,7 +48,7 @@ UI = {
         "need_consent": "Отметьте согласие", "outside": "Откройте анкету внутри бота: @NavoiZentrumBot",
     },
     "de": {
-        "kicker": "Alisher-Navoi-Zentrum", "title": "Navoi Zentrum", "city": "Berlin",
+        "kicker": "Alisher Navoi", "title": "Zentrum für Bildung und Kultur", "city": "Berlin",
         "subtitle": "Melden Sie Ihr Kind zum Usbekisch-Unterricht an",
         "sec_parent": "Eltern", "sec_child": "Kind", "sec_lessons": "Unterricht", "sec_extra": "Sonstiges",
         "other": "Andere…", "other_ph": "Bitte eintragen", "optional": "optional",

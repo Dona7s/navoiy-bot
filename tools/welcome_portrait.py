@@ -61,7 +61,10 @@ def make(portrait_path: str | None, out: str) -> None:
             dist += 15 * S
             k += 1
         dist -= seg
-    ws.paste_gold(img, band, glow=False)
+    if ws.P.get("flag"):  # bayroqdagidek oq yulduzlar
+        img.paste(Image.new("RGB", (W, H), (255, 255, 255)), (0, 0), band)
+    else:
+        ws.paste_gold(img, band, glow=False)
     # portret
     mask = Image.new("L", (W, H), 0)
     ImageDraw.Draw(mask).polygon(inner, fill=255)
