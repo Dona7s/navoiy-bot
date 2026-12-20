@@ -38,6 +38,7 @@ if [ ! -d "$DIR/.git" ] && [ -n "$SRC" ] && [ -d "$SRC/.git" ] && [ -d "$SRC/bot
   # Skript yuklab olingan nusxa ichidan ishga tushirilgan (yopiq repo, token bilan)
   cp -a "$SRC" "$DIR"
 fi
+grep -qx "$DIR" <<< "$(git config --global --get-all safe.directory || true)" || git config --global --add safe.directory "$DIR"
 if [ -d "$DIR/.git" ]; then
   git -C "$DIR" pull -q
 else
@@ -106,6 +107,7 @@ cat > /usr/local/bin/$SERVICE-update <<'EOF3'
 #!/usr/bin/env bash
 set -e
 cd /opt/navoiy-bot
+git config --global --get-all safe.directory | grep -qx /opt/navoiy-bot || git config --global --add safe.directory /opt/navoiy-bot
 old=$(git rev-parse HEAD)
 git pull -q || exit 0
 new=$(git rev-parse HEAD)
