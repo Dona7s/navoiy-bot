@@ -31,7 +31,7 @@ PALETTES = {
     # Yumshoq havorang: oqish-havorang fon, to'q siyohrang-ko'k matn va oltin bezaklar (Telegram ko'kidan farqli)
     "havo":    dict(bg1=(247, 251, 255), bg2=(206, 225, 243), pattern=(122, 160, 204), vig=(182, 206, 231), deep=(30, 54, 98),
                     title=(26, 46, 80), sub=(56, 80, 114), muted=(108, 126, 150), tag=(30, 54, 98), shadow=0.15,
-                    dark_gold=True),
+                    dark_gold=True, plain=True),
     "osmon":   dict(bg1=(240, 248, 254), bg2=(190, 222, 245), pattern=(120, 176, 222), vig=(150, 192, 228), deep=(22, 66, 110),
                     title=(18, 53, 84), sub=(40, 84, 122), muted=(92, 128, 160), tag=(31, 103, 168), shadow=0.15,
                     dark_gold=True),
@@ -131,7 +131,8 @@ def background():
             d.polygon(star(x + step / 2, y + step / 2, 14 * S, 0.5, n=4, rot=math.pi / 4), outline=255, width=S)
             d.line([x + 30 * S, y, x + step - 30 * S, y], fill=110, width=S)
             d.line([x, y + 30 * S, x, y + step - 30 * S], fill=110, width=S)
-    img.paste(Image.new("RGB", (W, H), P["pattern"]), (0, 0), pat.point(lambda v: int(v * 0.22)))
+    if not P.get("plain"):  # "plain" — fonda naqsh yo'q
+        img.paste(Image.new("RGB", (W, H), P["pattern"]), (0, 0), pat.point(lambda v: int(v * 0.22)))
     # vinyetka
     vig = Image.new("L", (W, H), 0); ImageDraw.Draw(vig).ellipse([-W * 0.25, -H * 0.35, W * 1.25, H * 1.35], fill=255)
     vig = vig.filter(ImageFilter.GaussianBlur(120 * S))
