@@ -1,6 +1,6 @@
 """Kirish rasmi: "Saroy" uslubi + Navoiy portreti (oltin ravoq ichida).
 
-Ishlatish:  python tools/welcome_portrait.py PORTRET.jpg assets/welcome.jpg [lapis|zumrad|bordo|ivory]
+Ishlatish:  python tools/welcome_portrait.py PORTRET.jpg assets/welcome.jpg [lapis|zumrad|bordo|ivory|osmon]
 """
 import math
 import sys

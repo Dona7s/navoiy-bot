@@ -19,6 +19,9 @@ PALETTES = {
     "ivory":   dict(bg1=(252, 246, 234), bg2=(226, 208, 178), pattern=(200, 176, 138), vig=(196, 172, 136), deep=(118, 58, 36),
                     title=(70, 32, 20), sub=(96, 58, 40), muted=(130, 100, 78), tag=(110, 70, 30), shadow=0.15,
                     dark_gold=True),
+    "osmon":   dict(bg1=(240, 248, 254), bg2=(190, 222, 245), pattern=(120, 176, 222), vig=(150, 192, 228), deep=(22, 66, 110),
+                    title=(18, 53, 84), sub=(40, 84, 122), muted=(92, 128, 160), tag=(31, 103, 168), shadow=0.15,
+                    dark_gold=True),
 }
 P = PALETTES["lapis"]
 
