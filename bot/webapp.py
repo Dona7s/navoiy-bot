@@ -14,7 +14,7 @@ log = logging.getLogger(__name__)
 MARKER = 'name="navoiy-webapp"'
 PHONE_RE = re.compile(r"^\+?[\d\s\-()/]{7,20}$")
 
-state = {"url": "", "ok": False}
+state = {"url": "", "ok": False, "mode": "full"}  # mode: full (bosh sahifa) | form (faqat anketa)
 
 
 def enabled() -> bool:
@@ -23,6 +23,8 @@ def enabled() -> bool:
 
 def url_for(lang: str, level: str | None = None) -> str:
     url = f"{state['url'].rstrip('/')}/?lang={lang}"
+    if state.get("mode") == "form":
+        url += "&view=form"
     return f"{url}&level={level}" if level else url
 
 

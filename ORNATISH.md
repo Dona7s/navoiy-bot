@@ -185,7 +185,7 @@ Barcha savol va javoblar Google Sheets'dagi **"Savollar"** varag'ida saqlanadi. 
 
 ## Mini ilova: chiroyli anketa (bir marta yoqiladi)
 
-«📝 Farzandimni yozdirish» tugmasi bosilganda bot ichida chiroyli anketa sahifasi ochiladi (3 tilda, Navoiy portreti bilan). Sahifa bepul **GitHub Pages** orqali ishlaydi. Uni bir marta yoqish kerak:
+Bot avvalgidek chat ko'rinishida ochiladi. Menyuning pastki qatoridagi **«✨ Mini ilova»** tugmasi bot ichida chiroyli anketa sahifasini ochadi (3 tilda, Navoiy portreti bilan). «📝 Farzandimni yozdirish» tugmasi esa chatdagi oddiy anketani boshlaydi. Sahifa bepul **GitHub Pages** orqali ishlaydi. Uni bir marta yoqish kerak:
 
 1. GitHub'da `navoiy-bot` repo'sini oching va yuqoridagi **Settings** (⚙️ Sozlamalar) bo'limiga kiring.
 2. Chap menyudan **Pages** ni tanlang.
@@ -193,11 +193,12 @@ Barcha savol va javoblar Google Sheets'dagi **"Savollar"** varag'ida saqlanadi. 
 4. **Branch** qatorida `main` va yonidagi papkadan `/docs` ni tanlab, **Save** ni bosing.
 5. 1–2 daqiqadan keyin sahifa `https://dona7s.github.io/navoiy-bot/` manzilida ochiladi.
 
-Bot sahifani har 15 daqiqada o'zi tekshiradi. Sahifa ishlay boshlagach, menyu tugmasi avtomatik mini ilovani ochadigan bo'ladi. Botni qayta ishga tushirish shart emas. Yangi tugma ko'rinishi uchun botda /start ni bosing.
+Bot sahifani har 15 daqiqada o'zi tekshiradi. Sahifa ishlay boshlagach, menyuda «✨ Mini ilova» tugmasi avtomatik paydo bo'ladi. Botni qayta ishga tushirish shart emas. Yangi tugma ko'rinishi uchun botda /start ni bosing.
 
 - Anketa yuborilgach, ma'lumot avvalgidek admin guruhga va Google Sheets'ga tushadi.
 - Sahifa ishlamasa yoki ota-onaning Telegram'i eski bo'lsa, «💬 Chatda to'ldirish» tugmasi orqali oddiy chat-anketa ishlaydi.
 - Mini ilovani o'chirish uchun `content.yaml` dagi `webapp_url` qatorini bo'sh qoldiring: `webapp_url: ""`.
+- `content.yaml` dagi `webapp_mode: form` — ilova faqat anketani ochadi. `webapp_mode: full` qilsangiz, ilovada bosh sahifa ham bo'ladi: kurslar, narxlar, savol-javob, aloqa, sinov darsi va test.
 - Sahifa fayllari `docs/` papkasida. Anketa savollari `bot/forms.py` dan olinadi. Savollar o'zgarsa, `python tools/build_webapp.py` buyrug'ini ishga tushirish kerak (menga yozsangiz, o'zim qilaman).
 
 ## Bepul sinov darsiga yozilish

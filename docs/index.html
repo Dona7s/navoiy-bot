@@ -6,6 +6,7 @@
 <title>Alisher Navoiy nomidagi ta'lim va madaniyat markazi — Anketa</title>
 <meta name="navoiy-webapp" content="1">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script src="vendor/js-yaml.min.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Montserrat:wght@400;500;600&family=Cormorant+Garamond:ital,wght@0,500;1,500&display=swap" rel="stylesheet">
@@ -195,6 +196,38 @@
   .submit:active { transform: translateY(1px); }
   .note { text-align: center; color: var(--muted); font-size: 12px; margin: 6px 0 0; }
   footer { text-align: center; color: var(--gold); margin-top: 14px; letter-spacing: .4em; }
+
+  /* bosh sahifa (ilova ko'rinishi) */
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 20px; }
+  .tile {
+    background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 16px 14px; cursor: pointer;
+    box-shadow: 0 2px 10px rgba(var(--shade), .07); text-align: left; font: inherit; color: var(--ink); transition: transform .12s;
+  }
+  .tile:active { transform: scale(.98); }
+  .tile .ic { font-size: 26px; display: block; margin-bottom: 8px; }
+  .tile b { display: block; font-weight: 600; font-size: 15px; }
+  .tile small { color: var(--muted); font-size: 12px; }
+  .tile.main { grid-column: 1 / -1; display: flex; align-items: center; gap: 14px; border: none; color: var(--on);
+               background: linear-gradient(160deg, var(--btn1), var(--btn2)); box-shadow: 0 8px 20px rgba(var(--shade), .28); }
+  .tile.main .ic { margin: 0; font-size: 30px; }
+  .tile.main small { color: inherit; opacity: .85; }
+  .quote { text-align: center; font-family: "Cormorant Garamond", serif; font-style: italic; font-size: 18px; color: var(--ink2);
+           white-space: pre-line; margin: 22px 10px 0; }
+  .back { background: none; border: none; color: var(--gold); font: 600 14px Montserrat, sans-serif; cursor: pointer;
+          padding: 6px 0; margin-top: 10px; }
+  .page section { padding-bottom: 16px; }
+  .page .text { white-space: pre-line; }
+  .page details { border-bottom: 1px solid var(--line); padding: 12px 0; }
+  .page details:last-child { border-bottom: none; }
+  .page summary { font-weight: 600; cursor: pointer; list-style: none; }
+  .page summary::after { content: "＋"; float: right; color: var(--gold); }
+  .page details[open] summary::after { content: "－"; }
+  .page details p { white-space: pre-line; color: var(--ink2); margin: 8px 0 0; }
+  .page a { color: var(--btn2); font-weight: 600; text-decoration: none; }
+  .row { padding: 10px 0; border-bottom: 1px solid var(--line); } .row:last-child { border-bottom: none; }
+  .row small { display: block; color: var(--muted); font-size: 12px; }
+  body.sub .arch, body.sub .subtitle { display: none; }
+  .hidden { display: none !important; }
 </style>
 </head>
 <body data-theme="havo">
@@ -207,8 +240,10 @@
     <h1 data-ui="title"></h1>
     <div class="city" data-ui="city"></div>
     <div class="divider"><span></span><i></i><span></span></div>
-    <p class="subtitle" data-ui="subtitle"></p>
+    <p class="subtitle" id="subtitle"></p>
   </header>
+  <main id="home"></main>
+  <div id="page" class="page"></div>
   <form id="form" novalidate></form>
   <footer>✦ ✦ ✦</footer>
 </div>
@@ -222,6 +257,10 @@
   let lang = LANGS.includes(params.get("lang")) ? params.get("lang") : "uz";
   const values = {};       // key -> {opt?, text}
   let data;
+  let content = null, contentErr = false;   // content.yaml (bot bilan bir xil ma'lumot)
+  const formOnly = params.get("view") === "form";   // bot "faqat anketa" rejimida ochsa — bosh sahifasiz
+  let view = (formOnly || params.get("level")) ? "form" : "home";
+  const CONTENT_URL = "https://raw.githubusercontent.com/Dona7s/navoiy-bot/main/content.yaml";
 
   const theme = params.get("theme");
   if (theme && document.querySelector(`style`).textContent.includes(`[data-theme="${theme}"]`)) document.body.dataset.theme = theme;
@@ -306,14 +345,92 @@
     return el("div", { class: "field", "data-key": key }, head, ...body, el("div", { class: "err" }));
   }
 
+  // ---------- bosh sahifa va bo'limlar ----------
+  function send(payload) {
+    if (tg && tg.initData !== undefined && tg.sendData) {
+      if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("success");
+      tg.sendData(JSON.stringify(payload));   // bot qabul qiladi, oyna yopiladi
+    } else {
+      alert(data.ui[lang].outside);
+    }
+  }
+
+  function go(v) {
+    saveTyped();
+    view = v;
+    render();
+    window.scrollTo(0, 0);
+  }
+
+  const C = (key) => content && content[key] ? L(content[key]) : "";
+
+  function tile(ic, title, sub, onclick, cls = "") {
+    return el("button", { type: "button", class: "tile " + cls, onclick }, el("span", { class: "ic" }, ic),
+      el("span", {}, el("b", {}, title), sub ? el("small", {}, sub) : null));
+  }
+
+  function renderHome() {
+    const ui = data.ui[lang];
+    const home = document.getElementById("home");
+    home.replaceChildren(
+      el("div", { class: "grid" },
+        tile("📝", ui.home_form, ui.home_form_sub, () => go("form"), "main"),
+        tile("🗓", ui.home_trial, ui.home_trial_sub, () => send({ v: 1, action: "trial", lang })),
+        tile("🧩", ui.home_quiz, ui.home_quiz_sub, () => send({ v: 1, action: "quiz", lang })),
+        tile("🏛", ui.home_about, "", () => go("about")),
+        tile("📚", ui.home_courses, "", () => go("courses")),
+        tile("💶", ui.home_prices, "", () => go("prices")),
+        tile("❓", ui.home_faq, "", () => go("faq")),
+        tile("📞", ui.home_contact, "", () => go("contact"), "wide")),
+      C("quote") ? el("p", { class: "quote" }, C("quote")) : null,
+    );
+    home.querySelector(".wide").style.gridColumn = "1 / -1";
+  }
+
+  function renderPage() {
+    const ui = data.ui[lang];
+    const page = document.getElementById("page");
+    const title = ui["home_" + view];
+    let body;
+    if (!content) body = el("p", { class: "text" }, contentErr ? ui.load_err : ui.loading);
+    else if (view === "faq") {
+      body = (content.faq || []).map(f => el("details", {}, el("summary", {}, L(f.question)), el("p", {}, L(f.answer))));
+    } else if (view === "contact") {
+      const s = content.school || {};
+      const link = (href, text, tgLink) => el("a", { href, onclick: (e) => {
+        if (tgLink && tg && tg.openTelegramLink) { e.preventDefault(); tg.openTelegramLink(href); } } }, text);
+      body = [
+        el("div", { class: "row" }, el("small", {}, ui.addr), L(s.address)),
+        s.phone ? el("div", { class: "row" }, el("small", {}, ui.tel), link("tel:" + s.phone.replace(/\s/g, ""), s.phone)) : null,
+        s.email ? el("div", { class: "row" }, el("small", {}, ui.mail), link("mailto:" + s.email, s.email)) : null,
+        s.channel_url ? el("div", { class: "row" }, el("small", {}, ui.channel), link(s.channel_url, s.channel_url.replace("https://", ""), true)) : null,
+      ];
+    } else {
+      body = el("div", { class: "text" }, C(view));
+    }
+    page.replaceChildren(
+      el("button", { type: "button", class: "back", onclick: () => go("home") }, ui.back),
+      el("section", {}, el("h2", {}, title), ...[body].flat()),
+    );
+  }
+
   function render() {
     document.documentElement.lang = lang;
     const ui = data.ui[lang];
     document.querySelectorAll("[data-ui]").forEach(n => { n.textContent = ui[n.dataset.ui]; });
+    document.getElementById("subtitle").textContent = view === "form" ? ui.subtitle : ui.subtitle_home;
     renderLangs();
+    document.body.classList.toggle("sub", view !== "home" && view !== "form");
+    document.getElementById("home").classList.toggle("hidden", view !== "home");
+    document.getElementById("page").classList.toggle("hidden", view === "home" || view === "form");
+    document.getElementById("form").classList.toggle("hidden", view !== "form");
+    if (tg && tg.BackButton) { if (view === "home" || formOnly) tg.BackButton.hide(); else tg.BackButton.show(); }
+    if (view === "home") { renderHome(); return; }
+    if (view !== "form") { renderPage(); return; }
     const form = document.getElementById("form");
     const consentWas = form.querySelector("#consent") && form.querySelector("#consent").checked;
     form.replaceChildren(
+      formOnly ? null : el("button", { type: "button", class: "back", onclick: () => go("home") }, ui.back),
       ...data.sections.map(s => el("section", {}, el("h2", {}, ui["sec_" + s.id]), ...s.fields.map(field))),
       el("label", { class: "consent", id: "consentBox" },
         el("input", { type: "checkbox", id: "consent" }), el("span", {}, ui.consent)),
@@ -370,16 +487,15 @@
   document.getElementById("form").addEventListener("submit", (e) => {
     e.preventDefault();
     const payload = collect();
-    if (!payload) return;
-    if (tg && tg.initData !== undefined && tg.sendData) {
-      if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("success");
-      tg.sendData(JSON.stringify(payload));   // bot qabul qiladi, oyna yopiladi
-    } else {
-      alert(data.ui[lang].outside);
-    }
+    if (payload) send(payload);
   });
 
+  if (tg && tg.BackButton) tg.BackButton.onClick(() => go("home"));
   fetch("form.json", { cache: "no-cache" }).then(r => r.json()).then(d => { data = d; render(); });
+  fetch(CONTENT_URL, { cache: "no-cache" }).then(r => { if (!r.ok) throw 0; return r.text(); })
+    .then(t => { content = window.jsyaml.load(t); })
+    .catch(() => { contentErr = true; })
+    .finally(() => { if (data) render(); });
 })();
 </script>
 </body>

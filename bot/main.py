@@ -10,7 +10,7 @@ from .ai import AIHelper
 from .config import load_config
 from .content import Content
 from . import webapp
-from .handlers import chat, form, menu, quiz, trial
+from .handlers import chat, form, menu, quiz, trial, webapp_in
 from .storage import Storage, UserPrefs
 from .texts import t
 from .trial import Bookings
@@ -32,6 +32,7 @@ def build_dispatcher(config, content, storage, prefs, ai, bookings: Bookings | N
     bookings = bookings or Bookings(config.data_dir)
     dp = Dispatcher(storage=MemoryStorage(), config=config, content=content, db=storage, prefs=prefs, ai=ai,
                     bookings=bookings)
+    dp.include_router(webapp_in.router)  # mini ilova ma'lumoti — har qanday holatda birinchi
     dp.include_router(form.router)   # anketa birinchi: anketa paytidagi javoblar menyuga ketmasin
     dp.include_router(trial.router)
     dp.include_router(quiz.router)
@@ -77,7 +78,8 @@ async def main() -> None:
     _background.add(asyncio.create_task(trial.reminder_loop(bot, bookings, content)))  # sinov darsi eslatmalari
     if content.raw.get("webapp_url"):
         webapp.state["ok"] = await webapp.check(content.raw["webapp_url"])
-        _background.add(asyncio.create_task(webapp.watch(content.raw["webapp_url"])))  # mini ilova anketasi
+        webapp.state["mode"] = content.raw.get("webapp_mode", "form")
+        _background.add(asyncio.create_task(webapp.watch(content.raw["webapp_url"])))  # mini ilova
     await bot.delete_webhook(drop_pending_updates=False)
     await dp.start_polling(bot, allowed_updates=dp.resolve_used_update_types())
 

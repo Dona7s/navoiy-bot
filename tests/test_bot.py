@@ -14,7 +14,7 @@ from bot.config import Config
 from bot.content import Content
 from bot.faq_match import match_faq
 from bot.forms import FORMS
-from bot.handlers import chat, form, menu, quiz, trial
+from bot.handlers import chat, form, menu, quiz, trial, webapp_in
 from bot.main import build_dispatcher
 from bot.storage import Storage, UserPrefs
 from bot.texts import LANGS, T
@@ -66,7 +66,7 @@ class Harness:
         self.prefs = UserPrefs(self.tmp)
         self.session = FakeSession()
         self.bot = Bot(TOKEN, session=self.session)
-        for r in (form.router, trial.router, quiz.router, menu.router, chat.router):
+        for r in (webapp_in.router, form.router, trial.router, quiz.router, menu.router, chat.router):
             r._parent_router = None  # har bir test uchun yangi dispatcher
         self.dp = build_dispatcher(self.config, self.content, self.db, self.prefs, ai)
         self.user = User(id=777, is_bot=False, first_name="Dilnoza", username="dilnoza", language_code="de")
@@ -405,16 +405,26 @@ def test_webapp_enroll_flow():
         h.prefs.set_lang(h.user.id, "uz")
         webapp.state.update(url="https://example.github.io/navoiy-bot/", ok=True)
         try:
-            await h.send("/menu")  # menyuda ikkala usul yonma-yon
-            row = [m for m in h.session.sent if isinstance(m, SendMessage)][-1].reply_markup.keyboard[0]
-            assert row[0].text == "📝 Farzandimni yozdirish" and not row[0].web_app
-            assert row[1].web_app and row[1].web_app.url == "https://example.github.io/navoiy-bot/?lang=uz"
+            await h.send("/menu")  # bot chat ko'rinishida; oxirgi qatorda «✨ Mini ilova»
+            kbd = [m for m in h.session.sent if isinstance(m, SendMessage)][-1].reply_markup.keyboard
+            assert kbd[0][0].text == "📝 Farzandimni yozdirish" and not kbd[0][0].web_app
+            app = kbd[-1][-1]
+            assert app.text == "✨ Mini ilova" and app.web_app.url == "https://example.github.io/navoiy-bot/?lang=uz"
             await h.send("📝 Farzandimni yozdirish")  # chat-anketa boshlanadi
             assert "Ismingiz" in h.last()
             await h.send("/menu")
             await h.click("qz:enroll:beginner")
             kbd = [m for m in h.session.sent if isinstance(m, SendMessage)][-2].reply_markup
-            assert kbd.keyboard[0][1].web_app.url.endswith("?lang=uz&level=beginner")
+            assert kbd.keyboard[-1][-1].web_app.url.endswith("?lang=uz&level=beginner")
+            webapp.state["mode"] = "form"  # faqat anketa rejimi
+            assert webapp.url_for("ru") == "https://example.github.io/navoiy-bot/?lang=ru&view=form"
+            webapp.state["mode"] = "full"
+
+            # ilovadagi «Sinov darsi» va «Daraja testi» tugmalari chatda davom etadi
+            await h.send(web_app_data=WebAppData(data='{"v":1,"action":"trial","lang":"uz"}', button_text="x"))
+            assert "Bepul sinov darsi" in h.last()
+            await h.send(web_app_data=WebAppData(data='{"v":1,"action":"quiz","lang":"uz"}', button_text="x"))
+            assert "darajasini aniqlaymiz" in h.last()
 
             await h.send(web_app_data=WebAppData(data=WEBAPP_PAYLOAD, button_text="x"))
             admin = h.session.texts(ADMIN_CHAT)[-1]
@@ -428,6 +438,6 @@ def test_webapp_enroll_flow():
             await h.click("form:chat:")  # zaxira: chat-anketa
             assert "Ismingiz" in h.last()
         finally:
-            webapp.state.update(url="", ok=False)
+            webapp.state.update(url="", ok=False, mode="full")
 
     run(go())

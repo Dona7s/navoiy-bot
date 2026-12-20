@@ -69,6 +69,69 @@ def clean(q: str) -> str:
     return HINT_RE.sub("", EMOJI_RE.sub("", q)).strip()
 
 
+# Mini ilova bosh sahifasi uchun qo'shimcha matnlar
+UI_EXTRA = {'uz': {'subtitle_home': "Germaniyadagi bolalar uchun o'zbek tili va madaniyati",
+        'home_form': "Anketa to'ldirish",
+        'home_form_sub': 'Farzandingizni darslarga yozdiring',
+        'home_trial': 'Bepul sinov darsi',
+        'home_trial_sub': 'Vaqtni chatda tanlaysiz',
+        'home_quiz': 'Daraja testi',
+        'home_quiz_sub': '2 daqiqa, chatda',
+        'home_about': 'Biz haqimizda',
+        'home_courses': 'Kurslar',
+        'home_prices': 'Narxlar',
+        'home_faq': 'Savol-javob',
+        'home_contact': 'Aloqa',
+        'back': '← Orqaga',
+        'loading': 'Yuklanmoqda…',
+        'load_err': "Ma'lumotni yuklab bo'lmadi. Internetni tekshirib, qayta oching.",
+        'addr': 'Manzil',
+        'tel': 'Telefon',
+        'mail': 'Email',
+        'channel': 'Telegram kanal'},
+ 'ru': {'subtitle_home': 'Узбекский язык и культура для детей в Германии',
+        'home_form': 'Заполнить анкету',
+        'home_form_sub': 'Запишите ребёнка на занятия',
+        'home_trial': 'Бесплатный пробный урок',
+        'home_trial_sub': 'Время выберете в чате',
+        'home_quiz': 'Тест на уровень',
+        'home_quiz_sub': '2 минуты, в чате',
+        'home_about': 'О нас',
+        'home_courses': 'Курсы',
+        'home_prices': 'Цены',
+        'home_faq': 'Вопросы и ответы',
+        'home_contact': 'Контакты',
+        'back': '← Назад',
+        'loading': 'Загрузка…',
+        'load_err': 'Не удалось загрузить данные. Проверьте интернет и откройте снова.',
+        'addr': 'Адрес',
+        'tel': 'Телефон',
+        'mail': 'Email',
+        'channel': 'Telegram-канал'},
+ 'de': {'subtitle_home': 'Usbekische Sprache und Kultur für Kinder in Deutschland',
+        'home_form': 'Anmeldeformular',
+        'home_form_sub': 'Melden Sie Ihr Kind zum Unterricht an',
+        'home_trial': 'Kostenlose Probestunde',
+        'home_trial_sub': 'Termin im Chat wählen',
+        'home_quiz': 'Niveau-Test',
+        'home_quiz_sub': '2 Minuten, im Chat',
+        'home_about': 'Über uns',
+        'home_courses': 'Kurse',
+        'home_prices': 'Preise',
+        'home_faq': 'Fragen & Antworten',
+        'home_contact': 'Kontakt',
+        'back': '← Zurück',
+        'loading': 'Wird geladen…',
+        'load_err': 'Daten konnten nicht geladen werden. Bitte Internet prüfen und erneut öffnen.',
+        'addr': 'Adresse',
+        'tel': 'Telefon',
+        'mail': 'E-Mail',
+        'channel': 'Telegram-Kanal'}}
+
+for _lang, _extra in UI_EXTRA.items():
+    UI[_lang].update(_extra)
+
+
 def build() -> dict:
     steps = {s.key: s for s in PARENT_FORM}
     fields = {}

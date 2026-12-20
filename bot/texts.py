@@ -237,16 +237,16 @@ T: dict[str, dict[str, str]] = {
     "btn_quiz_enroll": {"uz": "📝 Shu guruhga yozdirish", "ru": "📝 Записать в эту группу", "de": "📝 Für diese Gruppe anmelden"},
     "btn_quiz_again": {"uz": "🔁 Qaytadan", "ru": "🔁 Ещё раз", "de": "🔁 Nochmal"},
     # ---------- Mini ilova (chiroyli anketa) ----------
-    "btn_enroll_app": {"uz": "✨ Anketa (ilova)", "ru": "✨ Анкета (форма)", "de": "✨ Formular (App)"},
+    "btn_app": {"uz": "✨ Mini ilova", "ru": "✨ Мини-приложение", "de": "✨ Mini-App"},
     "webapp_hint": {
         "uz": "📝 Anketani ikki usulda to'ldirishingiz mumkin:\n\n"
-              "✨ Pastdagi «✨ Anketa (ilova)» tugmasi — chiroyli forma ochiladi.\n"
+              "✨ Pastdagi «✨ Mini ilova» tugmasi — chiroyli forma ochiladi.\n"
               "💬 Yoki shu yerda, chatda savol-javob tarzida 👇",
         "ru": "📝 Анкету можно заполнить двумя способами:\n\n"
-              "✨ Кнопка «✨ Анкета (форма)» внизу — откроется удобная форма.\n"
+              "✨ Кнопка «✨ Мини-приложение» внизу — откроется удобная форма.\n"
               "💬 Или прямо здесь, в чате, вопрос за вопросом 👇",
         "de": "📝 Sie können das Formular auf zwei Arten ausfüllen:\n\n"
-              "✨ Unten „✨ Formular (App)“ — ein schönes Formular öffnet sich.\n"
+              "✨ Unten „✨ Mini-App“ — ein schönes Formular öffnet sich.\n"
               "💬 Oder hier im Chat, Frage für Frage 👇",
     },
     "btn_chat_form": {"uz": "💬 Chatda to'ldirish", "ru": "💬 Заполнить в чате", "de": "💬 Im Chat ausfüllen"},

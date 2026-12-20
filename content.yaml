@@ -31,6 +31,8 @@ welcome_image: "assets/welcome.jpg"
 
 # Mini ilova — chiroyli anketa sahifasi (GitHub Pages). Bo'sh qoldirsangiz, faqat chat-anketa ishlaydi.
 webapp_url: "https://dona7s.github.io/navoiy-bot/"
+# full — ilovada bosh sahifa (kurslar, narxlar, savol-javob, anketa...);  form — ilova faqat anketani ochadi
+webapp_mode: form
 
 # Kutib olish xabaridagi iqtibos
 quote:
