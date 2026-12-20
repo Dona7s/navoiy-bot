@@ -5,9 +5,10 @@ import re
 
 from aiogram import Bot, F, Router
 from aiogram.fsm.context import FSMContext
-from aiogram.types import CallbackQuery, Message, ReplyKeyboardRemove
+from aiogram.types import CallbackQuery, InlineKeyboardButton, InlineKeyboardMarkup, Message, ReplyKeyboardRemove
 
 from .. import keyboards as kb
+from .. import webapp
 from ..common import FormSG, id_tag, notify_admins, user_lang, user_tag
 from ..config import Config
 from ..content import Content
@@ -35,6 +36,54 @@ async def start_form(message: Message, state: FSMContext, form: str, lang: str,
     if start_idx == 0:
         await message.answer(t("form_parent_intro" if form == "parent" else "form_teacher_intro", lang))
     await ask_step(message, state)
+
+
+async def offer_enroll(message: Message, state: FSMContext, lang: str, level: str | None = None) -> None:
+    """Mini ilova ishlasa — uni ochadigan tugmani ko'rsatadi, aks holda chat-anketani boshlaydi."""
+    if not webapp.enabled():
+        answers = None
+        if level:
+            step = next(s for s in FORMS["parent"] if s.key == "uz_level")
+            answers = {"uz_level": {"text": option_label(step, level, "uz"), "opt": level}}
+        await start_form(message, state, "parent", lang, answers=answers)
+        return
+    await state.clear()
+    await message.answer("👇", reply_markup=kb.main_menu(lang, level))
+    await message.answer(t("webapp_hint", lang), reply_markup=InlineKeyboardMarkup(inline_keyboard=[[
+        InlineKeyboardButton(text=t("btn_chat_form", lang), callback_data=f"form:chat:{level or ''}")]]))
+
+
+@router.callback_query(F.data.startswith("form:chat:"))
+async def chat_form(cb: CallbackQuery, state: FSMContext, prefs: UserPrefs) -> None:
+    await cb.answer()
+    level = cb.data.split(":")[2]
+    answers = None
+    if level:
+        step = next(s for s in FORMS["parent"] if s.key == "uz_level")
+        answers = {"uz_level": {"text": option_label(step, level, "uz"), "opt": level}}
+    await start_form(cb.message, state, "parent", user_lang(cb.from_user, prefs), answers=answers)
+
+
+@router.message(F.web_app_data)
+async def on_webapp(message: Message, state: FSMContext, bot: Bot, config: Config,
+                    db: Storage, content: Content, prefs: UserPrefs) -> None:
+    """Mini ilovadagi anketa yuborildi."""
+    answers, lang = webapp.parse(message.web_app_data.data)
+    if prefs.get_lang(message.from_user.id):
+        lang = user_lang(message.from_user, prefs)
+    if answers is None:
+        log.warning("Mini ilovadan noto'g'ri ma'lumot: %.300s", message.web_app_data.data)
+        await message.answer(t("webapp_bad", lang), reply_markup=InlineKeyboardMarkup(inline_keyboard=[[
+            InlineKeyboardButton(text=t("btn_chat_form", lang), callback_data="form:chat:")]]))
+        return
+    await state.clear()
+    saved = await save_form(bot, config, db, message, "parent", lang, answers)
+    _last_parent[message.from_user.id] = {k: answers[k] for k in PARENT_KEYS if k in answers}
+    done = t("parent_done", lang, channel=content.channel_url)
+    if not saved and not db.sheets_ok and not config.admin_chat_id:
+        done = t("save_error", lang, phone=content.phone)
+    await message.answer(f"{done}\n\n{summary('parent', answers, lang)}", reply_markup=kb.main_menu(lang))
+    await message.answer("👇", reply_markup=kb.add_child_inline(lang))
 
 
 async def ask_step(message: Message, state: FSMContext) -> None:

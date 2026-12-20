@@ -1,0 +1,389 @@
+{
+ "sections": [
+  {
+   "id": "parent",
+   "fields": [
+    "parent_name",
+    "phone",
+    "city"
+   ]
+  },
+  {
+   "id": "child",
+   "fields": [
+    "child_name",
+    "child_age",
+    "nationality",
+    "uz_level"
+   ]
+  },
+  {
+   "id": "lessons",
+   "fields": [
+    "format",
+    "time"
+   ]
+  },
+  {
+   "id": "extra",
+   "fields": [
+    "source",
+    "comment"
+   ]
+  }
+ ],
+ "fields": {
+  "parent_name": {
+   "kind": "text",
+   "optional": false,
+   "other": false,
+   "label": {
+    "uz": "Ismingiz va familiyangiz?",
+    "ru": "Ваше имя и фамилия?",
+    "de": "Ihr Vor- und Nachname?"
+   },
+   "options": []
+  },
+  "phone": {
+   "kind": "phone",
+   "optional": false,
+   "other": false,
+   "label": {
+    "uz": "Telefon raqamingiz?",
+    "ru": "Ваш номер телефона?",
+    "de": "Ihre Telefonnummer?"
+   },
+   "options": []
+  },
+  "city": {
+   "kind": "choice",
+   "optional": false,
+   "other": true,
+   "label": {
+    "uz": "Qaysi shaharda yashaysiz?",
+    "ru": "В каком городе вы живёте?",
+    "de": "In welcher Stadt wohnen Sie?"
+   },
+   "options": [
+    {
+     "key": "Berlin",
+     "label": {
+      "uz": "Berlin",
+      "ru": "Берлин",
+      "de": "Berlin"
+     }
+    },
+    {
+     "key": "Potsdam",
+     "label": {
+      "uz": "Potsdam",
+      "ru": "Потсдам",
+      "de": "Potsdam"
+     }
+    }
+   ]
+  },
+  "child_name": {
+   "kind": "text",
+   "optional": false,
+   "other": false,
+   "label": {
+    "uz": "Farzandingizning ismi?",
+    "ru": "Имя ребёнка?",
+    "de": "Name des Kindes?"
+   },
+   "options": []
+  },
+  "child_age": {
+   "kind": "age",
+   "optional": false,
+   "other": false,
+   "label": {
+    "uz": "Farzandingiz necha yoshda?",
+    "ru": "Сколько лет ребёнку?",
+    "de": "Wie alt ist Ihr Kind?"
+   },
+   "options": []
+  },
+  "nationality": {
+   "kind": "choice",
+   "optional": false,
+   "other": true,
+   "label": {
+    "uz": "Farzandingizning millati?",
+    "ru": "Национальность ребёнка?",
+    "de": "Herkunft/Nationalität des Kindes?"
+   },
+   "options": [
+    {
+     "key": "uzbek",
+     "label": {
+      "uz": "O'zbek",
+      "ru": "Узбек(чка)",
+      "de": "Usbekisch"
+     }
+    },
+    {
+     "key": "mixed",
+     "label": {
+      "uz": "Aralash oila",
+      "ru": "Смешанная семья",
+      "de": "Gemischte Familie"
+     }
+    },
+    {
+     "key": "other",
+     "label": {
+      "uz": "Boshqa",
+      "ru": "Другая",
+      "de": "Andere"
+     }
+    }
+   ]
+  },
+  "uz_level": {
+   "kind": "choice",
+   "optional": false,
+   "other": false,
+   "label": {
+    "uz": "Farzandingiz o'zbek tilini qay darajada biladi?",
+    "ru": "Как ребёнок знает узбекский язык?",
+    "de": "Wie gut spricht Ihr Kind Usbekisch?"
+   },
+   "options": [
+    {
+     "key": "none",
+     "label": {
+      "uz": "Umuman bilmaydi",
+      "ru": "Совсем не знает",
+      "de": "Gar nicht"
+     }
+    },
+    {
+     "key": "beginner",
+     "label": {
+      "uz": "Boshlang'ich (bir oz tushunadi)",
+      "ru": "Начальный (немного понимает)",
+      "de": "Anfänger (versteht etwas)"
+     }
+    },
+    {
+     "key": "intermediate",
+     "label": {
+      "uz": "O'rta (gapiradi)",
+      "ru": "Средний (говорит)",
+      "de": "Mittel (spricht)"
+     }
+    },
+    {
+     "key": "advanced",
+     "label": {
+      "uz": "Yuqori (erkin gapiradi, o'qiydi)",
+      "ru": "Продвинутый (свободно говорит, читает)",
+      "de": "Fortgeschritten (fließend, liest)"
+     }
+    }
+   ]
+  },
+  "format": {
+   "kind": "choice",
+   "optional": false,
+   "other": false,
+   "label": {
+    "uz": "Qaysi format qulay?",
+    "ru": "Какой формат удобен?",
+    "de": "Welches Format passt Ihnen?"
+   },
+   "options": [
+    {
+     "key": "offline",
+     "label": {
+      "uz": "🏫 Oflayn (Berlin)",
+      "ru": "🏫 Офлайн (Берлин)",
+      "de": "🏫 Vor Ort (Berlin)"
+     }
+    },
+    {
+     "key": "online",
+     "label": {
+      "uz": "💻 Onlayn",
+      "ru": "💻 Онлайн",
+      "de": "💻 Online"
+     }
+    },
+    {
+     "key": "both",
+     "label": {
+      "uz": "🔄 Farqi yo'q",
+      "ru": "🔄 Без разницы",
+      "de": "🔄 Egal"
+     }
+    }
+   ]
+  },
+  "time": {
+   "kind": "choice",
+   "optional": false,
+   "other": true,
+   "label": {
+    "uz": "Qaysi vaqt qulay?",
+    "ru": "Какое время удобно?",
+    "de": "Welche Zeit passt Ihnen?"
+   },
+   "options": [
+    {
+     "key": "sat",
+     "label": {
+      "uz": "Shanba",
+      "ru": "Суббота",
+      "de": "Samstag"
+     }
+    },
+    {
+     "key": "sun",
+     "label": {
+      "uz": "Yakshanba",
+      "ru": "Воскресенье",
+      "de": "Sonntag"
+     }
+    },
+    {
+     "key": "weekday",
+     "label": {
+      "uz": "Hafta ichi kechqurun",
+      "ru": "Будни вечером",
+      "de": "Wochentags abends"
+     }
+    },
+    {
+     "key": "any",
+     "label": {
+      "uz": "Farqi yo'q",
+      "ru": "Без разницы",
+      "de": "Egal"
+     }
+    }
+   ]
+  },
+  "source": {
+   "kind": "choice",
+   "optional": true,
+   "other": true,
+   "label": {
+    "uz": "Biz haqimizda qayerdan eshitdingiz?",
+    "ru": "Откуда вы о нас узнали?",
+    "de": "Wie haben Sie von uns erfahren?"
+   },
+   "options": [
+    {
+     "key": "telegram",
+     "label": {
+      "uz": "Telegram",
+      "ru": "Telegram",
+      "de": "Telegram"
+     }
+    },
+    {
+     "key": "instagram",
+     "label": {
+      "uz": "Instagram",
+      "ru": "Instagram",
+      "de": "Instagram"
+     }
+    },
+    {
+     "key": "friends",
+     "label": {
+      "uz": "Tanishlardan",
+      "ru": "От знакомых",
+      "de": "Von Bekannten"
+     }
+    },
+    {
+     "key": "other",
+     "label": {
+      "uz": "Boshqa",
+      "ru": "Другое",
+      "de": "Sonstiges"
+     }
+    }
+   ]
+  },
+  "comment": {
+   "kind": "text",
+   "optional": true,
+   "other": false,
+   "label": {
+    "uz": "Qo'shimcha izoh yoki savolingiz bormi?",
+    "ru": "Есть комментарий или вопрос?",
+    "de": "Haben Sie Anmerkungen oder Fragen?"
+   },
+   "options": []
+  }
+ },
+ "ui": {
+  "uz": {
+   "kicker": "Alisher Navoiy nomidagi",
+   "title": "Navoi Zentrum",
+   "city": "Berlin",
+   "subtitle": "Farzandingizni o'zbek tili darslariga yozdiring",
+   "sec_parent": "Ota-ona",
+   "sec_child": "Farzand",
+   "sec_lessons": "Darslar",
+   "sec_extra": "Qo'shimcha",
+   "other": "Boshqa…",
+   "other_ph": "O'zingiz yozing",
+   "optional": "ixtiyoriy",
+   "age_unit": "yosh",
+   "phone_ph": "+49 …",
+   "consent": "Ma'lumotlarim faqat men bilan bog'lanish va darslarni tashkil qilish uchun ishlatilishiga roziman (GDPR/DSGVO). O'chirishni istalgan vaqtda /privacy orqali so'rashim mumkin.",
+   "submit": "Yuborish",
+   "required": "Iltimos, to'ldiring",
+   "bad_phone": "Telefon raqami noto'g'ri",
+   "need_consent": "Rozilik belgisini qo'ying",
+   "outside": "Bu anketani bot ichidan oching: @NavoiZentrumBot"
+  },
+  "ru": {
+   "kicker": "Центр имени Алишера Навои",
+   "title": "Navoi Zentrum",
+   "city": "Berlin",
+   "subtitle": "Запишите ребёнка на уроки узбекского языка",
+   "sec_parent": "Родитель",
+   "sec_child": "Ребёнок",
+   "sec_lessons": "Занятия",
+   "sec_extra": "Дополнительно",
+   "other": "Другое…",
+   "other_ph": "Напишите сами",
+   "optional": "необязательно",
+   "age_unit": "лет",
+   "phone_ph": "+49 …",
+   "consent": "Я согласен(на), что мои данные используются только для связи со мной и организации занятий (GDPR/DSGVO). Удаление можно запросить в любой момент через /privacy.",
+   "submit": "Отправить",
+   "required": "Пожалуйста, заполните",
+   "bad_phone": "Неверный номер телефона",
+   "need_consent": "Отметьте согласие",
+   "outside": "Откройте анкету внутри бота: @NavoiZentrumBot"
+  },
+  "de": {
+   "kicker": "Alisher-Navoi-Zentrum",
+   "title": "Navoi Zentrum",
+   "city": "Berlin",
+   "subtitle": "Melden Sie Ihr Kind zum Usbekisch-Unterricht an",
+   "sec_parent": "Eltern",
+   "sec_child": "Kind",
+   "sec_lessons": "Unterricht",
+   "sec_extra": "Sonstiges",
+   "other": "Andere…",
+   "other_ph": "Bitte eintragen",
+   "optional": "optional",
+   "age_unit": "Jahre",
+   "phone_ph": "+49 …",
+   "consent": "Ich bin einverstanden, dass meine Angaben nur zur Kontaktaufnahme und Kursorganisation verwendet werden (DSGVO). Die Löschung kann ich jederzeit über /privacy verlangen.",
+   "submit": "Absenden",
+   "required": "Bitte ausfüllen",
+   "bad_phone": "Ungültige Telefonnummer",
+   "need_consent": "Bitte Einwilligung bestätigen",
+   "outside": "Bitte im Bot öffnen: @NavoiZentrumBot"
+  }
+ }
+}

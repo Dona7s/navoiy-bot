@@ -357,3 +357,74 @@ def test_trial_booking_reminder_and_cancel():
         assert len(Bookings(h.tmp).items) == seats + 1
 
     run(go())
+
+
+WEBAPP_PAYLOAD = ('{"v":1,"form":"parent","lang":"uz","consent":true,"answers":{"parent_name":{"text":"Durdona K"},'
+                  '"phone":{"text":"+49 170 1234567"},"city":{"opt":"Berlin"},"child_name":{"text":"Ali"},'
+                  '"child_age":{"text":"8"},"nationality":{"opt":"other","text":"Qozoq"},"uz_level":{"opt":"intermediate"},'
+                  '"format":{"opt":"offline"},"time":{"text":"Juma"},"comment":{"text":"Salom"}}}')
+
+
+def test_webapp_form_json_is_up_to_date():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("build_webapp", ROOT / "tools" / "build_webapp.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    assert (ROOT / "docs" / "form.json").read_text(encoding="utf-8") == mod.render(), \
+        "docs/form.json eskirgan: python tools/build_webapp.py"
+    assert 'name="navoiy-webapp"' in (ROOT / "docs" / "index.html").read_text(encoding="utf-8")
+
+
+def test_webapp_parse():
+    import json
+    from bot import webapp
+    answers, lang = webapp.parse(WEBAPP_PAYLOAD)
+    assert lang == "uz"
+    assert answers["city"] == {"text": "Berlin", "opt": "Berlin"}
+    assert answers["nationality"] == {"text": "Qozoq", "opt": "other"}
+    assert answers["uz_level"]["opt"] == "intermediate" and answers["time"] == {"text": "Juma"}
+    assert "source" not in answers
+    bad = json.loads(WEBAPP_PAYLOAD)
+    bad["consent"] = False
+    assert webapp.parse(json.dumps(bad))[0] is None
+    bad = json.loads(WEBAPP_PAYLOAD)
+    bad["answers"]["phone"]["text"] = "abc"
+    assert webapp.parse(json.dumps(bad))[0] is None
+    bad = json.loads(WEBAPP_PAYLOAD)
+    del bad["answers"]["child_name"]
+    assert webapp.parse(json.dumps(bad))[0] is None
+    assert webapp.parse("not json")[0] is None
+
+
+def test_webapp_enroll_flow():
+    from aiogram.types import WebAppData
+    from bot import webapp
+
+    async def go():
+        h = Harness()
+        h.prefs.set_lang(h.user.id, "uz")
+        webapp.state.update(url="https://example.github.io/navoiy-bot/", ok=True)
+        try:
+            await h.send("📝 Farzandimni yozdirish")  # eski klaviatura matni -> mini ilova tugmasi
+            kbd = [m for m in h.session.sent if isinstance(m, SendMessage)][-2].reply_markup
+            btn = kbd.keyboard[0][0]
+            assert btn.web_app and btn.web_app.url == "https://example.github.io/navoiy-bot/?lang=uz"
+            await h.click("qz:enroll:beginner")
+            kbd = [m for m in h.session.sent if isinstance(m, SendMessage)][-2].reply_markup
+            assert kbd.keyboard[0][0].web_app.url.endswith("?lang=uz&level=beginner")
+
+            await h.send(web_app_data=WebAppData(data=WEBAPP_PAYLOAD, button_text="x"))
+            admin = h.session.texts(ADMIN_CHAT)[-1]
+            assert "Yangi ota-ona anketasi" in admin and "Qozoq" in admin and "+49 170 1234567" in admin
+            assert "Rahmat" in h.session.texts(h.user.id)[-2]
+            csv_text = (h.tmp / "Ota-onalar.csv").read_text(encoding="utf-8-sig")
+            assert "Durdona K" in csv_text and "Juma" in csv_text
+
+            await h.send(web_app_data=WebAppData(data='{"form":"parent"}', button_text="x"))
+            assert "to'liq kelmadi" in h.last()
+            await h.click("form:chat:")  # zaxira: chat-anketa
+            assert "Ismingiz" in h.last()
+        finally:
+            webapp.state.update(url="", ok=False)
+
+    run(go())

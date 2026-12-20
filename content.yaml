@@ -29,6 +29,9 @@ school:
 # /start bosilganda chiqadigan rasm (o'z rasmingiz bilan almashtirishingiz mumkin, 1280x720 tavsiya)
 welcome_image: "assets/welcome.jpg"
 
+# Mini ilova — chiroyli anketa sahifasi (GitHub Pages). Bo'sh qoldirsangiz, faqat chat-anketa ishlaydi.
+webapp_url: "https://dona7s.github.io/navoiy-bot/"
+
 # Kutib olish xabaridagi iqtibos
 quote:
   uz: "«Odamiy ersang demagil odami,\nOnikim yo'q xalq g'amidin g'ami.»\n— Alisher Navoiy"

@@ -8,17 +8,15 @@ from aiogram.fsm.context import FSMContext
 from aiogram.types import CallbackQuery, FSInputFile, InlineKeyboardButton, InlineKeyboardMarkup, Message
 
 from ..common import user_lang
-from ..forms import PARENT_FORM, option_label
 from ..quiz import DONT_KNOW, GROUP, PRAISE, QUESTIONS, level_for
 from ..storage import Storage, UserPrefs, now_berlin
 from ..texts import all_variants, t
-from .form import start_form
+from .form import offer_enroll
 
 log = logging.getLogger(__name__)
 router = Router(name="quiz")
 ASSETS = Path(__file__).resolve().parent.parent.parent / "assets"
 _photo_ids: dict[int, str] = {}  # rasmni bir marta yuklab, keyin Telegram file_id bilan yuborish
-UZ_LEVEL_STEP = next(s for s in PARENT_FORM if s.key == "uz_level")
 
 
 def _kb(qi: int, score: int, lang: str) -> InlineKeyboardMarkup:
@@ -102,5 +100,4 @@ async def quiz_enroll(cb: CallbackQuery, state: FSMContext, prefs: UserPrefs) ->
     lang = user_lang(cb.from_user, prefs)
     level = cb.data.split(":")[2]
     await cb.answer()
-    prefilled = {"uz_level": {"text": option_label(UZ_LEVEL_STEP, level, "uz"), "opt": level}}
-    await start_form(cb.message, state, "parent", lang, answers=prefilled)
+    await offer_enroll(cb.message, state, lang, level=level)

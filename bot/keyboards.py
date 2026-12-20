@@ -3,11 +3,13 @@ from aiogram.types import (
     InlineKeyboardMarkup,
     KeyboardButton,
     ReplyKeyboardMarkup,
+    WebAppInfo,
 )
 
 from .content import Content
 from .forms import Step
 from .texts import t
+from . import webapp
 
 
 def lang_kb() -> InlineKeyboardMarkup:
@@ -18,11 +20,14 @@ def lang_kb() -> InlineKeyboardMarkup:
     ]])
 
 
-def main_menu(lang: str) -> ReplyKeyboardMarkup:
+def main_menu(lang: str, level: str | None = None) -> ReplyKeyboardMarkup:
     b = lambda key: KeyboardButton(text=t(key, lang))  # noqa: E731
+    enroll = b("btn_enroll")
+    if webapp.enabled():  # chiroyli anketa (mini ilova)
+        enroll = KeyboardButton(text=t("btn_enroll", lang), web_app=WebAppInfo(url=webapp.url_for(lang, level)))
     return ReplyKeyboardMarkup(
         keyboard=[
-            [b("btn_enroll")],
+            [enroll],
             [b("btn_trial"), b("btn_quiz")],
             [b("btn_courses"), b("btn_prices")],
             [b("btn_faq"), b("btn_about")],

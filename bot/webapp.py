@@ -1,0 +1,93 @@
+"""Mini ilova (Telegram Web App) — chiroyli anketa sahifasi (docs/index.html, GitHub Pages'da).
+
+Bot sahifa ochiq-ochiqligini o'zi tekshiradi: sahifa ishlasa, menyudagi «Farzandimni yozdirish» tugmasi
+mini ilovani ochadi; ishlamasa — oddiy chat-anketa (zaxira).
+"""
+import asyncio
+import json
+import logging
+import re
+
+from .forms import PARENT_FORM
+
+log = logging.getLogger(__name__)
+MARKER = 'name="navoiy-webapp"'
+PHONE_RE = re.compile(r"^\+?[\d\s\-()/]{7,20}$")
+
+state = {"url": "", "ok": False}
+
+
+def enabled() -> bool:
+    return state["ok"] and bool(state["url"])
+
+
+def url_for(lang: str, level: str | None = None) -> str:
+    url = f"{state['url'].rstrip('/')}/?lang={lang}"
+    return f"{url}&level={level}" if level else url
+
+
+async def check(url: str) -> bool:
+    if not url.startswith("https://"):
+        return False
+    import aiohttp
+
+    try:
+        async with aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=15)) as s:
+            async with s.get(url) as r:
+                return r.status == 200 and MARKER in await r.text()
+    except Exception:
+        return False
+
+
+async def watch(url: str, every: int = 900) -> None:
+    """Sahifani har 15 daqiqada tekshiradi (GitHub Pages yoqilgach, bot o'zi sezadi)."""
+    state["url"] = url
+    while True:
+        ok = await check(url)
+        if ok != state["ok"]:
+            log.info("Mini ilova (%s): %s", url, "ishlayapti ✅" if ok else "ochilmadi — chat-anketa ishlatiladi")
+        state["ok"] = ok
+        await asyncio.sleep(every)
+
+
+def parse(raw: str) -> tuple[dict | None, str]:
+    """Mini ilovadan kelgan ma'lumotni tekshiradi. (answers, til) yoki (None, til) qaytaradi."""
+    try:
+        data = json.loads(raw)
+    except (json.JSONDecodeError, TypeError):
+        return None, "uz"
+    lang = data.get("lang") if data.get("lang") in ("uz", "ru", "de") else "uz"
+    if data.get("form") != "parent" or data.get("consent") is not True or not isinstance(data.get("answers"), dict):
+        return None, lang
+    raw_answers = data["answers"]
+    answers: dict = {}
+    for step in PARENT_FORM:
+        a = raw_answers.get(step.key)
+        if not isinstance(a, dict):
+            if step.optional:
+                continue
+            return None, lang
+        text = str(a.get("text") or "").strip()[:1000]
+        opt = a.get("opt")
+        if step.kind == "choice":
+            labels = dict(step.options).get(opt) if opt else None
+            if labels:
+                # "Boshqa" tanlanib o'zi yozgan bo'lsa — o'sha matn
+                answers[step.key] = {"text": text if (step.other and text) else labels["uz"], "opt": opt}
+            elif step.other and text and not opt:
+                answers[step.key] = {"text": text}
+            elif not step.optional:
+                return None, lang
+        elif step.kind == "age":
+            if not (text.isdigit() and 2 <= int(text) <= 20):
+                return None, lang
+            answers[step.key] = {"text": text}
+        elif step.kind == "phone":
+            if not (PHONE_RE.match(text) and sum(c.isdigit() for c in text) >= 7):
+                return None, lang
+            answers[step.key] = {"text": text}
+        elif text:
+            answers[step.key] = {"text": text}
+        elif not step.optional:
+            return None, lang
+    return answers, lang

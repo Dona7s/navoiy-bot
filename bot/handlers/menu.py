@@ -12,7 +12,7 @@ from ..common import user_lang
 from ..content import Content
 from ..storage import UserPrefs
 from ..texts import LANGS, all_variants, t
-from .form import start_form
+from .form import offer_enroll, start_form
 from .trial import show_slots
 
 log = logging.getLogger(__name__)
@@ -50,8 +50,11 @@ async def cmd_start(message: Message, command: CommandObject, state: FSMContext,
         return
     if payload == "trial":
         await state.update_data(pending="trial")
-    if payload in ("enroll", "teacher") and prefs.get_lang(message.from_user.id):
-        await start_form(message, state, "parent" if payload == "enroll" else "teacher", lang)
+    if payload == "enroll" and prefs.get_lang(message.from_user.id):
+        await offer_enroll(message, state, lang)
+        return
+    if payload == "teacher" and prefs.get_lang(message.from_user.id):
+        await start_form(message, state, "teacher", lang)
         return
     if payload in ("enroll", "teacher"):
         await state.update_data(pending=payload)
@@ -86,8 +89,10 @@ async def set_lang(cb: CallbackQuery, state: FSMContext, prefs: UserPrefs, conte
     await show_menu(cb.message, lang, content)
     if pending == "trial":
         await show_slots(cb.message, state, cb.from_user, lang, content, data["bookings"])
+    elif pending == "enroll":
+        await offer_enroll(cb.message, state, lang)
     elif pending:
-        await start_form(cb.message, state, "parent" if pending == "enroll" else "teacher", lang)
+        await start_form(cb.message, state, "teacher", lang)
 
 
 @router.message(F.text.in_(all_variants("btn_about")))
@@ -140,7 +145,7 @@ async def faq_answer(cb: CallbackQuery, prefs: UserPrefs, content: Content) -> N
 @router.message(F.text.in_(all_variants("btn_enroll")))
 @router.message(Command("enroll"))
 async def enroll(message: Message, state: FSMContext, prefs: UserPrefs) -> None:
-    await start_form(message, state, "parent", user_lang(message.from_user, prefs))
+    await offer_enroll(message, state, user_lang(message.from_user, prefs))
 
 
 @router.message(F.text.in_(all_variants("btn_teacher")))
@@ -152,4 +157,4 @@ async def teacher(message: Message, state: FSMContext, prefs: UserPrefs) -> None
 @router.callback_query(F.data == "start:parent")
 async def enroll_cb(cb: CallbackQuery, state: FSMContext, prefs: UserPrefs) -> None:
     await cb.answer()
-    await start_form(cb.message, state, "parent", user_lang(cb.from_user, prefs))
+    await offer_enroll(cb.message, state, user_lang(cb.from_user, prefs))

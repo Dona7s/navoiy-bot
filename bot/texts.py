@@ -236,6 +236,21 @@ T: dict[str, dict[str, str]] = {
     },
     "btn_quiz_enroll": {"uz": "📝 Shu guruhga yozdirish", "ru": "📝 Записать в эту группу", "de": "📝 Für diese Gruppe anmelden"},
     "btn_quiz_again": {"uz": "🔁 Qaytadan", "ru": "🔁 Ещё раз", "de": "🔁 Nochmal"},
+    # ---------- Mini ilova (chiroyli anketa) ----------
+    "webapp_hint": {
+        "uz": "📝 Pastdagi «📝 Farzandimni yozdirish» tugmasini bosing — chiroyli anketa ochiladi.\n\n"
+              "Anketani chatning o'zida to'ldirishni xohlasangiz — shu tugmani bosing 👇",
+        "ru": "📝 Нажмите кнопку «📝 Записать ребёнка» внизу — откроется удобная анкета.\n\n"
+              "Хотите заполнить анкету прямо в чате — нажмите кнопку ниже 👇",
+        "de": "📝 Tippen Sie unten auf „📝 Kind anmelden“ — das Anmeldeformular öffnet sich.\n\n"
+              "Lieber direkt im Chat ausfüllen? Dann tippen Sie hier 👇",
+    },
+    "btn_chat_form": {"uz": "💬 Chatda to'ldirish", "ru": "💬 Заполнить в чате", "de": "💬 Im Chat ausfüllen"},
+    "webapp_bad": {
+        "uz": "😔 Anketa to'liq kelmadi. Iltimos, qaytadan urinib ko'ring yoki chatda to'ldiring.",
+        "ru": "😔 Анкета пришла не полностью. Попробуйте ещё раз или заполните в чате.",
+        "de": "😔 Das Formular kam unvollständig an. Bitte erneut versuchen oder im Chat ausfüllen.",
+    },
     # ---------- Bepul sinov darsi ----------
     "btn_trial": {"uz": "🗓 Bepul sinov darsi", "ru": "🗓 Бесплатный пробный урок", "de": "🗓 Kostenlose Probestunde"},
     "trial_intro": {
