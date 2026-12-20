@@ -14,18 +14,24 @@ T: dict[str, dict[str, str]] = {
         "de": "Tilni tanlang / Выберите язык / Sprache wählen:",
     },
     "welcome": {
-        "uz": "Assalomu alaykum! 👋\n{school} botiga xush kelibsiz.\n\n"
-              "Bu yerda kurslar, narxlar haqida bilib olishingiz, farzandingizni darsga yozdirishingiz "
-              "yoki pedagog sifatida ariza qoldirishingiz mumkin.\n\n"
-              "Savolingiz bo'lsa — shunchaki yozing, javob beraman. 😊",
-        "ru": "Здравствуйте! 👋\nДобро пожаловать в бот: {school}.\n\n"
-              "Здесь можно узнать о курсах и ценах, записать ребёнка на занятия "
-              "или оставить заявку педагога.\n\n"
-              "Есть вопрос — просто напишите, я отвечу. 😊",
-        "de": "Herzlich willkommen! 👋\nDies ist der Bot von: {school}.\n\n"
-              "Hier erfahren Sie alles über Kurse und Preise, können Ihr Kind anmelden "
-              "oder sich als Lehrkraft bewerben.\n\n"
-              "Haben Sie eine Frage? Schreiben Sie einfach — ich antworte. 😊",
+        "uz": "Assalomu alaykum! 👋\n\n<b>Navoi Zentrum Berlin</b>ga xush kelibsiz — Germaniyada o'sayotgan "
+              "bolalar uchun o'zbek tili va madaniyati markazi.\n\n"
+              "📚 Kurslar va narxlar bilan tanishing\n"
+              "🧩 Farzandingiz darajasini 2 daqiqada aniqlang\n"
+              "📝 Bepul sinov darsiga yoziling\n\n"
+              "Savolingiz bo'lsa — shunchaki yozing 😊",
+        "ru": "Здравствуйте! 👋\n\nДобро пожаловать в <b>Navoi Zentrum Berlin</b> — центр узбекского языка "
+              "и культуры для детей, растущих в Германии.\n\n"
+              "📚 Узнайте о курсах и ценах\n"
+              "🧩 Определите уровень ребёнка за 2 минуты\n"
+              "📝 Запишитесь на бесплатное пробное занятие\n\n"
+              "Есть вопрос — просто напишите 😊",
+        "de": "Herzlich willkommen! 👋\n\nDas ist <b>Navoi Zentrum Berlin</b> — das Zentrum für usbekische Sprache "
+              "und Kultur für Kinder, die in Deutschland aufwachsen.\n\n"
+              "📚 Kurse und Preise entdecken\n"
+              "🧩 Niveau Ihres Kindes in 2 Minuten testen\n"
+              "📝 Zur kostenlosen Probestunde anmelden\n\n"
+              "Fragen? Schreiben Sie einfach 😊",
     },
     "menu_hint": {
         "uz": "Quyidagi menyudan tanlang yoki savolingizni yozing 👇",

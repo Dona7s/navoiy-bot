@@ -23,9 +23,9 @@ async def show_menu(message: Message, lang: str, content: Content, greet: bool =
     if not greet:
         await message.answer(t("menu_hint", lang), reply_markup=kb.main_menu(lang))
         return
-    welcome = html.escape(t("welcome", lang, school=content.school_name(lang)))
+    welcome = t("welcome", lang)  # matnda HTML (<b>) bor
     quote = content.quote(lang)
-    caption = f"<i>{html.escape(quote)}</i>\n\n{welcome}" if quote else welcome
+    caption = f"{welcome}\n\n<i>{html.escape(quote)}</i>" if quote else welcome
     image = content.welcome_image()
     if image and len(caption) <= 1024:
         try:

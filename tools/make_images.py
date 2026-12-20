@@ -66,28 +66,7 @@ def emoji_img(ch: str, size: int) -> Image.Image:
     return tmp.resize((int(tmp.width * ratio), int(tmp.height * ratio)), Image.LANCZOS)
 
 
-def welcome():
-    w, h = 1280, 720
-    img = Image.new("RGB", (w, h), LAPIS)
-    d = ImageDraw.Draw(img)
-    # yumshoq markaziy nur
-    for r in range(420, 0, -6):
-        t = r / 420
-        col = tuple(int(LAPIS[i] * t + (40, 80, 150)[i] * (1 - t)) for i in range(3))
-        d.ellipse([w / 2 - r * 1.5, h / 2 - r, w / 2 + r * 1.5, h / 2 + r], fill=col)
-    tile_border(img)
-    d = ImageDraw.Draw(img)
-    star(d, w / 2, 150, 46, GOLD)
-    star(d, w / 2, 150, 24, LAPIS)
-    center(d, 215, "NAVOI ZENTRUM BERLIN", ImageFont.truetype(SERIF_B, 64), CREAM, w)
-    center(d, 298, "Alisher Navoiy nomidagi ta'lim va madaniyat markazi", ImageFont.truetype(SERIF, 34), GOLD, w)
-    d.line([w / 2 - 230, 360, w / 2 + 230, 360], fill=GOLD, width=2)
-    qf = ImageFont.truetype(SERIF_I, 40)
-    center(d, 388, "«Odamiy ersang demagil odami,", qf, CREAM, w)
-    center(d, 438, "Onikim yo'q xalq g'amidin g'ami»", qf, CREAM, w)
-    center(d, 496, "— Alisher Navoiy", ImageFont.truetype(SERIF, 30), GOLD, w)
-    center(d, 578, "O'zbek tili  •  Adabiyot  •  Madaniyat  •  6–15 yosh", ImageFont.truetype(SANS, 28), (200, 220, 240), w)
-    img.save(OUT / "welcome.jpg", quality=90)
+WELCOME_STYLE = "A"  # kirish rasmi dizayni: A, B yoki C  (python tools/make_images.py B)
 
 
 def avatar():
@@ -139,10 +118,14 @@ def quiz_card(n: int, total: int, title: str, emoji: str | None, big_text: str |
 if __name__ == "__main__":
     import sys
     sys.path.insert(0, str(ROOT))
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
     from bot.quiz import QUESTIONS
 
     OUT.mkdir(exist_ok=True)
-    welcome()
+    from welcome_designs import design_a, design_b, design_c
+
+    style = sys.argv[1].upper() if len(sys.argv) > 1 else WELCOME_STYLE
+    {"A": design_a, "B": design_b, "C": design_c}[style]().save(OUT / "welcome.jpg", quality=90)
     avatar()
     for i, q in enumerate(QUESTIONS, 1):
         quiz_card(i, len(QUESTIONS), q.card_title, q.card_emoji, q.card_text)
