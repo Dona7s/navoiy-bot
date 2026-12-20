@@ -429,14 +429,14 @@
     if (view !== "form") { renderPage(); return; }
     const form = document.getElementById("form");
     const consentWas = form.querySelector("#consent") && form.querySelector("#consent").checked;
-    form.replaceChildren(
+    form.replaceChildren(...[
       formOnly ? null : el("button", { type: "button", class: "back", onclick: () => go("home") }, ui.back),
       ...data.sections.map(s => el("section", {}, el("h2", {}, ui["sec_" + s.id]), ...s.fields.map(field))),
       el("label", { class: "consent", id: "consentBox" },
         el("input", { type: "checkbox", id: "consent" }), el("span", {}, ui.consent)),
       el("button", { type: "submit", class: "submit" }, ui.submit),
       tg && tg.initData ? null : el("p", { class: "note" }, ui.outside),
-    );
+    ].filter(Boolean));
     if (consentWas) form.querySelector("#consent").checked = true;
     form.querySelector("#consent").addEventListener("change", () => document.getElementById("consentBox").classList.remove("bad"));
   }
