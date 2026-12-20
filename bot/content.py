@@ -39,6 +39,17 @@ class Content:
         a = self.faq[i]["answer"]
         return a.get(lang) or a[DEFAULT_LANG]
 
+    def quote(self, lang: str) -> str:
+        q = self.raw.get("quote") or {}
+        return (q.get(lang) or q.get(DEFAULT_LANG) or "").strip()
+
+    def welcome_image(self) -> Path | None:
+        name = self.raw.get("welcome_image")
+        if not name:
+            return None
+        path = (self.path.parent / name).resolve()
+        return path if path.exists() else None
+
     def knowledge_base(self) -> str:
         """AI uchun hamma ma'lumot bitta matnda."""
         return yaml.safe_dump(self.raw, allow_unicode=True, sort_keys=False)

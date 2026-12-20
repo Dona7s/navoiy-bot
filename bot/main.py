@@ -9,15 +9,16 @@ from aiogram.types import BotCommand
 from .ai import AIHelper
 from .config import load_config
 from .content import Content
-from .handlers import chat, form, menu
+from .handlers import chat, form, menu, quiz
 from .storage import Storage, UserPrefs
+from .texts import t
 
 COMMANDS = {
-    "uz": [("start", "Boshlash"), ("menu", "Menyu"), ("enroll", "Farzandni yozdirish"),
+    "uz": [("start", "Boshlash"), ("menu", "Menyu"), ("enroll", "Farzandni yozdirish"), ("test", "Daraja testi"),
            ("teacher", "Pedagog bo'lish"), ("lang", "Tilni o'zgartirish"), ("privacy", "Maxfiylik")],
-    "ru": [("start", "Начать"), ("menu", "Меню"), ("enroll", "Записать ребёнка"),
+    "ru": [("start", "Начать"), ("menu", "Меню"), ("enroll", "Записать ребёнка"), ("test", "Тест на уровень"),
            ("teacher", "Стать педагогом"), ("lang", "Сменить язык"), ("privacy", "Конфиденциальность")],
-    "de": [("start", "Start"), ("menu", "Menü"), ("enroll", "Kind anmelden"),
+    "de": [("start", "Start"), ("menu", "Menü"), ("enroll", "Kind anmelden"), ("test", "Niveau-Test"),
            ("teacher", "Lehrkraft werden"), ("lang", "Sprache ändern"), ("privacy", "Datenschutz")],
 }
 
@@ -26,9 +27,21 @@ def build_dispatcher(config, content, storage, prefs, ai) -> Dispatcher:
     # Bu obyektlar handler funksiyalariga nomi bo'yicha uzatiladi (config, content, db, prefs, ai)
     dp = Dispatcher(storage=MemoryStorage(), config=config, content=content, db=storage, prefs=prefs, ai=ai)
     dp.include_router(form.router)   # anketa birinchi: anketa paytidagi javoblar menyuga ketmasin
+    dp.include_router(quiz.router)
     dp.include_router(menu.router)
     dp.include_router(chat.router)
     return dp
+
+
+async def set_profile(bot: Bot) -> None:
+    """Bot tavsifini 3 tilda o'rnatadi ("Start"dan oldin ko'rinadigan matn)."""
+    for lang in ("uz", "ru", "de"):
+        code = None if lang == "uz" else lang
+        try:
+            await bot.set_my_description(t("bot_description", lang), language_code=code)
+            await bot.set_my_short_description(t("bot_short", lang), language_code=code)
+        except Exception:
+            logging.exception("Bot tavsifini o'rnatib bo'lmadi (%s)", lang)
 
 
 async def main() -> None:
@@ -46,6 +59,7 @@ async def main() -> None:
     for lang, cmds in COMMANDS.items():
         await bot.set_my_commands([BotCommand(command=c, description=d) for c, d in cmds],
                                   language_code=None if lang == "uz" else lang)
+    await set_profile(bot)
     dp = build_dispatcher(config, content, storage, prefs, ai)
     await bot.delete_webhook(drop_pending_updates=False)
     await dp.start_polling(bot, allowed_updates=dp.resolve_used_update_types())

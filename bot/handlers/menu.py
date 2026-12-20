@@ -1,8 +1,11 @@
 """Start, til tanlash, menyu va ma'lumot bo'limlari."""
+import html
+import logging
+
 from aiogram import F, Router
 from aiogram.filters import Command, CommandObject, CommandStart
 from aiogram.fsm.context import FSMContext
-from aiogram.types import CallbackQuery, Message
+from aiogram.types import CallbackQuery, FSInputFile, Message
 
 from .. import keyboards as kb
 from ..common import user_lang
@@ -11,13 +14,27 @@ from ..storage import UserPrefs
 from ..texts import LANGS, all_variants, t
 from .form import start_form
 
+log = logging.getLogger(__name__)
 router = Router(name="menu")
 router.message.filter(F.chat.type == "private")
 
 
 async def show_menu(message: Message, lang: str, content: Content, greet: bool = True) -> None:
-    text = t("welcome", lang, school=content.school_name(lang)) if greet else t("menu_hint", lang)
-    await message.answer(text, reply_markup=kb.main_menu(lang))
+    if not greet:
+        await message.answer(t("menu_hint", lang), reply_markup=kb.main_menu(lang))
+        return
+    welcome = html.escape(t("welcome", lang, school=content.school_name(lang)))
+    quote = content.quote(lang)
+    caption = f"<i>{html.escape(quote)}</i>\n\n{welcome}" if quote else welcome
+    image = content.welcome_image()
+    if image and len(caption) <= 1024:
+        try:
+            await message.answer_photo(FSInputFile(image), caption=caption, parse_mode="HTML",
+                                       reply_markup=kb.main_menu(lang))
+            return
+        except Exception:
+            log.exception("Kutib olish rasmini yuborib bo'lmadi")
+    await message.answer(caption, parse_mode="HTML", reply_markup=kb.main_menu(lang))
 
 
 @router.message(CommandStart())

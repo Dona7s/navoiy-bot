@@ -32,10 +32,8 @@ AI'siz ham bot to'liq ishlaydi: FAQ'dagi savollarga o'zi javob beradi, qolganini
 2. Bot nomini yozing, masalan: `Navoi Zentrum Berlin`.
 3. Bot username'ini yozing, oxiri `bot` bilan tugashi kerak, masalan: `NavoiZentrumBot`.
 4. BotFather sizga **token** beradi (`1234567890:AAH...` ko'rinishida). Uni saqlab qo'ying va **hech kimga bermang**.
-5. Chiroyli ko'rinishi uchun (ixtiyoriy):
-   - `/setuserpic` orqali markaz logotipini qo'ying;
-   - `/setdescription` orqali "Start" bosishdan oldin ko'rinadigan matnni yozing, masalan: *"Alisher Navoiy nomidagi ta'lim va madaniyat markazi, Berlin. Bolalar uchun o'zbek tili darslari. Kurslar, narxlar va ro'yxatdan o'tish."*;
-   - `/setabouttext` orqali qisqa tavsif yozing.
+5. **Bot rasmi (avatar):** `/setuserpic` buyrug'ini yozing, botingizni tanlang va `assets/avatar.jpg` faylini yuboring. Markazning haqiqiy logotipi bo'lsa, o'shani yuborgan yaxshiroq.
+6. Bot tavsifini (u "Start" tugmasidan oldin ko'rinadi) 3 tilda bot ishga tushganda **o'zi o'rnatadi**, shuning uchun BotFather'da yozish shart emas. Matnni o'zgartirmoqchi bo'lsangiz, `bot/texts.py` faylidagi `bot_description` qismini tahrirlang.
 
 ## 2-qadam. Admin guruhi
 

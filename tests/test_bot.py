@@ -7,14 +7,14 @@ from pathlib import Path
 
 from aiogram import Bot
 from aiogram.client.session.base import BaseSession
-from aiogram.methods import CopyMessage, SendDocument, SendMessage
+from aiogram.methods import CopyMessage, SendDocument, SendMessage, SendPhoto
 from aiogram.types import CallbackQuery, Chat, Contact, Document, Message, MessageId, Update, User
 
 from bot.config import Config
 from bot.content import Content
 from bot.faq_match import match_faq
 from bot.forms import FORMS
-from bot.handlers import chat, form, menu
+from bot.handlers import chat, form, menu, quiz
 from bot.main import build_dispatcher
 from bot.storage import Storage, UserPrefs
 from bot.texts import LANGS, T
@@ -66,7 +66,7 @@ class Harness:
         self.prefs = UserPrefs(self.tmp)
         self.session = FakeSession()
         self.bot = Bot(TOKEN, session=self.session)
-        for r in (form.router, menu.router, chat.router):
+        for r in (form.router, quiz.router, menu.router, chat.router):
             r._parent_router = None  # har bir test uchun yangi dispatcher
         self.dp = build_dispatcher(self.config, self.content, self.db, self.prefs, ai)
         self.user = User(id=777, is_bot=False, first_name="Dilnoza", username="dilnoza", language_code="de")
@@ -128,7 +128,8 @@ def test_start_language_and_menu():
         await h.send("/start")
         assert "Tilni tanlang" in h.last()
         await h.click("lang:ru")
-        assert "Добро пожаловать" in h.last()
+        photos = [m for m in h.session.sent if isinstance(m, SendPhoto)]
+        assert photos and "Добро пожаловать" in photos[-1].caption and "Odamiy ersang" in photos[-1].caption
         await h.send("💶 Цены")
         assert "60 €" in h.last()
         await h.click("faq:1")
@@ -243,4 +244,42 @@ def test_ai_answer_and_ai_handoff():
         h2.prefs.set_lang(h2.user.id, "uz")
         await h2.send("Shartnoma bormi?")
         assert "administrator" in h2.last()
+    run(go())
+
+
+def test_profile_texts_fit_telegram_limits():
+    for lang in LANGS:
+        assert len(T["bot_description"][lang]) <= 512
+        assert len(T["bot_short"][lang]) <= 120
+
+
+def test_quiz_flow_recommends_level_and_prefills_form():
+    from bot.quiz import QUESTIONS
+
+    async def go():
+        h = Harness()
+        h.prefs.set_lang(h.user.id, "de")
+        await h.send("🧩 Niveau-Test")
+        assert "Niveau" in h.last()
+        await h.click("qz:start")
+        score = 0
+        for qi, q in enumerate(QUESTIONS):
+            photo = [m for m in h.session.sent if isinstance(m, SendPhoto)][-1]
+            assert photo.caption.startswith(f"{qi + 1}/{len(QUESTIONS)}")
+            # 4 ta to'g'ri, 2 ta "bilmaydi"
+            choice = str(q.correct) if qi < 4 else "x"
+            await h.click(f"qz:{qi}:{score}:{choice}")
+            score += qi < 4
+        assert "4/6" in h.last() and "Mittelstufe" in h.last()
+        csv = (h.tmp / "Testlar.csv").read_text(encoding="utf-8-sig")
+        assert "4/6" in csv and "O'rta guruh" in csv
+        await h.click("qz:enroll:intermediate")
+        for answer in ["Aziza", "+49 151 1234567", "Berlin", "Timur", "9", "Usbekisch",
+                       "🏫 Vor Ort (Berlin)", "Samstag", "⏭ Überspringen", "⏭ Überspringen"]:
+            await h.send(answer)
+        assert "einverstanden" in h.last()   # daraja savoli so'ralmadi — testdan olindi
+        await h.send("✅ Ja")
+        await h.send("✅ Absenden")
+        csv = (h.tmp / "Ota-onalar.csv").read_text(encoding="utf-8-sig")
+        assert "Timur" in csv and "O'rta (gapiradi)" in csv
     run(go())

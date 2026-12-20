@@ -207,6 +207,49 @@ T: dict[str, dict[str, str]] = {
         "ru": "✅ Запрос принят. Ваши данные будут удалены в течение 30 дней.",
         "de": "✅ Ihre Anfrage ist eingegangen. Ihre Daten werden innerhalb von 30 Tagen gelöscht.",
     },
+    # ---------- Daraja testi ----------
+    "btn_quiz": {"uz": "🧩 Darajani aniqlash testi", "ru": "🧩 Тест на уровень", "de": "🧩 Niveau-Test"},
+    "quiz_intro": {
+        "uz": "🧩 Farzandingizning o'zbek tili darajasini aniqlaymiz!\n\n6 ta qisqa savol, 2 daqiqa. Farzandingizni yoningizga "
+              "chaqiring, rasmni ko'rsating va u aytgan javobni bosing. Bilmasa, «🤷 Bilmaydi» tugmasini bosing — bu ham normal! 😊",
+        "ru": "🧩 Определим уровень узбекского у вашего ребёнка!\n\n6 коротких вопросов, 2 минуты. Позовите ребёнка, покажите "
+              "картинку и нажмите ответ, который он назовёт. Не знает — нажмите «🤷 Не знает», это нормально! 😊",
+        "de": "🧩 Wir ermitteln das Usbekisch-Niveau Ihres Kindes!\n\n6 kurze Fragen, 2 Minuten. Holen Sie Ihr Kind dazu, zeigen "
+              "Sie das Bild und tippen Sie die Antwort, die es nennt. Weiß es etwas nicht — «🤷 Weiß nicht» tippen, ganz normal! 😊",
+    },
+    "btn_quiz_start": {"uz": "▶️ Boshlash", "ru": "▶️ Начать", "de": "▶️ Starten"},
+    "quiz_right": {"uz": "✅ To'g'ri! Barakalla!", "ru": "✅ Верно! Молодец!", "de": "✅ Richtig! Super!"},
+    "quiz_wrong": {"uz": "Hechqisi yo'q, davom etamiz!", "ru": "Ничего страшного, продолжаем!", "de": "Macht nichts, weiter geht's!"},
+    "quiz_result": {
+        "uz": "🏁 Natija: {stars} {score}/{total}\n\n{praise}\n\n👉 Tavsiya: <b>{group}</b>\n\n"
+              "<i>Aniq darajani birinchi bepul sinov darsida o'qituvchi aniqlaydi.</i>",
+        "ru": "🏁 Результат: {stars} {score}/{total}\n\n{praise}\n\n👉 Рекомендуем: <b>{group}</b>\n\n"
+              "<i>Точный уровень преподаватель определит на первом бесплатном пробном занятии.</i>",
+        "de": "🏁 Ergebnis: {stars} {score}/{total}\n\n{praise}\n\n👉 Empfehlung: <b>{group}</b>\n\n"
+              "<i>Das genaue Niveau stellt die Lehrkraft in der ersten kostenlosen Probestunde fest.</i>",
+    },
+    "btn_quiz_enroll": {"uz": "📝 Shu guruhga yozdirish", "ru": "📝 Записать в эту группу", "de": "📝 Für diese Gruppe anmelden"},
+    "btn_quiz_again": {"uz": "🔁 Qaytadan", "ru": "🔁 Ещё раз", "de": "🔁 Nochmal"},
+    # ---------- Bot profili (Telegram'da "Start"dan oldin ko'rinadi) ----------
+    "bot_description": {
+        "uz": "🏛 Alisher Navoiy nomidagi ta'lim va madaniyat markazi, Berlin.\n\n"
+              "Germaniyadagi 6–15 yoshli bolalar uchun o'zbek tili, adabiyoti va madaniyati darslari.\n\n"
+              "✅ Kurslar va narxlar\n🧩 Bolangiz darajasini aniqlash testi\n📝 Onlayn ro'yxatdan o'tish\n👩‍🏫 Pedagoglar uchun vakansiyalar\n\n"
+              "«Start» tugmasini bosing 👇",
+        "ru": "🏛 Центр образования и культуры имени Алишера Навои, Берлин.\n\n"
+              "Узбекский язык, литература и культура для детей 6–15 лет в Германии.\n\n"
+              "✅ Курсы и цены\n🧩 Тест на уровень ребёнка\n📝 Онлайн-запись\n👩‍🏫 Вакансии для педагогов\n\n"
+              "Нажмите «Старт» 👇",
+        "de": "🏛 Alisher-Navoi-Zentrum für Bildung und Kultur, Berlin.\n\n"
+              "Usbekische Sprache, Literatur und Kultur für Kinder von 6–15 Jahren in Deutschland.\n\n"
+              "✅ Kurse und Preise\n🧩 Niveau-Test für Ihr Kind\n📝 Online-Anmeldung\n👩‍🏫 Stellen für Lehrkräfte\n\n"
+              "Tippen Sie auf «Start» 👇",
+    },
+    "bot_short": {
+        "uz": "Berlindagi bolalar uchun o'zbek tili va madaniyati markazi. Kurslar, test, ro'yxatdan o'tish.",
+        "ru": "Узбекский язык и культура для детей в Берлине. Курсы, тест, запись.",
+        "de": "Usbekisch und Kultur für Kinder in Berlin. Kurse, Niveau-Test, Anmeldung.",
+    },
     "yes": {"uz": "✅ Ha", "ru": "✅ Да", "de": "✅ Ja"},
     "no": {"uz": "❌ Yo'q", "ru": "❌ Нет", "de": "❌ Nein"},
 }

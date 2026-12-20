@@ -26,6 +26,15 @@ school:
   instagram_url: ""
   website_url: ""
 
+# /start bosilganda chiqadigan rasm (o'z rasmingiz bilan almashtirishingiz mumkin, 1280x720 tavsiya)
+welcome_image: "assets/welcome.jpg"
+
+# Kutib olish xabaridagi iqtibos
+quote:
+  uz: "«Odamiy ersang demagil odami,\nOnikim yo'q xalq g'amidin g'ami.»\n— Alisher Navoiy"
+  ru: "«Odamiy ersang demagil odami,\nOnikim yo'q xalq g'amidin g'ami.»\n— Алишер Навои\n(«Если ты человек — не зови человеком того, кому чуждо горе народа»)"
+  de: "«Odamiy ersang demagil odami,\nOnikim yo'q xalq g'amidin g'ami.»\n— Alisher Navoi\n(„Bist du ein Mensch, so nenne keinen Menschen, wem das Leid des Volkes fremd ist.“)"
+
 # Qisqa ma'lumot — "Biz haqimizda" tugmasi
 about:
   uz: |
