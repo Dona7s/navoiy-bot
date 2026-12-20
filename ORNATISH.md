@@ -193,7 +193,7 @@ Bot avvalgidek chat ko'rinishida ochiladi. Menyuning pastki qatoridagi **«✨ M
 4. **Branch** qatorida `main` va yonidagi papkadan `/docs` ni tanlab, **Save** ni bosing.
 5. 1–2 daqiqadan keyin sahifa `https://dona7s.github.io/navoiy-bot/` manzilida ochiladi.
 
-Bot sahifani har 5 daqiqada o'zi tekshiradi. Sahifa ishlay boshlagach, menyuda «✨ Mini ilova» tugmasi avtomatik paydo bo'ladi. Botni qayta ishga tushirish shart emas. Yangi tugma ko'rinishi uchun botda /start ni bosing.
+`content.yaml` da `webapp_url` yozilgan bo'lsa, menyuda «✨ Mini ilova» tugmasi doim ko'rinadi. Yangi tugma ko'rinishi uchun botda /start ni bosing.
 
 - Anketa yuborilgach, ma'lumot avvalgidek admin guruhga va Google Sheets'ga tushadi.
 - Sahifa ishlamasa yoki ota-onaning Telegram'i eski bo'lsa, «💬 Chatda to'ldirish» tugmasi orqali oddiy chat-anketa ishlaydi.

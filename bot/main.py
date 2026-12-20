@@ -77,8 +77,8 @@ async def main() -> None:
     dp = build_dispatcher(config, content, storage, prefs, ai, bookings)
     _background.add(asyncio.create_task(trial.reminder_loop(bot, bookings, content)))  # sinov darsi eslatmalari
     if content.raw.get("webapp_url"):
-        webapp.state["ok"] = await webapp.check(content.raw["webapp_url"])
-        webapp.state["mode"] = content.raw.get("webapp_mode", "form")
+        # GitHub Pages yoqilgan: tugma darrov ko'rinadi; tekshiruv faqat jurnalga yozadi
+        webapp.state.update(url=content.raw["webapp_url"], ok=True, mode=content.raw.get("webapp_mode", "form"))
         _background.add(asyncio.create_task(webapp.watch(content.raw["webapp_url"])))  # mini ilova
     await bot.delete_webhook(drop_pending_updates=False)
     await dp.start_polling(bot, allowed_updates=dp.resolve_used_update_types())

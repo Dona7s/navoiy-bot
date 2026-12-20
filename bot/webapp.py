@@ -42,13 +42,15 @@ async def check(url: str) -> bool:
 
 
 async def watch(url: str, every: int = 300) -> None:
-    """Sahifani har 5 daqiqada tekshiradi (GitHub Pages yoqilgach, bot o'zi sezadi)."""
+    """Sahifani har 5 daqiqada tekshirib, natijani jurnalga yozadi."""
     state["url"] = url
+    last = None
     while True:
         ok = await check(url)
-        if ok != state["ok"]:
-            log.info("Mini ilova (%s): %s", url, "ishlayapti ✅" if ok else "ochilmadi — chat-anketa ishlatiladi")
-        state["ok"] = ok
+        if ok != last:  # tugma baribir ko'rinadi; bu faqat ogohlantirish
+            log.log(logging.INFO if ok else logging.WARNING, "Mini ilova sahifasi (%s): %s", url,
+                    "ishlayapti ✅" if ok else "ochilmadi — GitHub Pages yoqilganini tekshiring")
+            last = ok
         await asyncio.sleep(every)
 
 
