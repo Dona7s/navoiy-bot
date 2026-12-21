@@ -134,17 +134,14 @@ def test_faq_match():
 def test_start_language_and_menu():
     async def go():
         h = Harness()
-        await h.send("/start")  # salomlashish postining o'zida til tugmalari
-        photo = [m for m in h.session.sent if isinstance(m, SendPhoto)][-1]
-        assert "Tilni tanlang" in photo.caption and photo.parse_mode == "HTML"
-        langs = photo.reply_markup.inline_keyboard[0]
-        assert [b.callback_data for b in langs] == ["lang:uz", "lang:ru", "lang:de"]
-        assert langs[2].text.startswith("✅")             # Telegram tili nemischa
-        assert h.last().startswith("Wählen Sie")           # menyu keyingi xabarda
-        await h.click("lang:ru")
+        await h.send("/start")  # avval faqat til tanlash
+        assert "Tilni tanlang" in h.last() and not any(isinstance(m, SendPhoto) for m in h.session.sent)
+        await h.click("lang:ru")   # keyin tanlangan tilda salomlashish
         photos = [m for m in h.session.sent if isinstance(m, SendPhoto)]
         assert photos and "Добро пожаловать" in photos[-1].caption and "Odamiy ersang" in photos[-1].caption
-        assert photos[-1].reply_markup.inline_keyboard[0][1].text.startswith("✅")
+        await h.send("/start")     # qaytgan foydalanuvchiga ham avval til; hozirgisi ✅ bilan
+        kb_ = [m for m in h.session.sent if isinstance(m, SendMessage)][-1].reply_markup.inline_keyboard[0]
+        assert "Tilni tanlang" in h.last() and kb_[1].text.startswith("✅")
         await h.send("💶 Цены")
         assert "60 €" in h.last()
         await h.click("faq:1")

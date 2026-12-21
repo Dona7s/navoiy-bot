@@ -26,23 +26,18 @@ async def show_menu(message: Message, lang: str, content: Content, greet: bool =
     if not greet:
         await message.answer(t("menu_hint", lang), reply_markup=kb.main_menu(lang))
         return
-    # Salomlashish posti: matn + Navoiy hikmati + til tanlash tugmalari (inline). Menyu — keyingi xabarda.
     welcome = t("welcome", lang)  # matnda HTML (<b>) bor
     quote = content.quote(lang)
     caption = f"{welcome}\n\n<i>{html.escape(quote)}</i>" if quote else welcome
-    caption += f"\n\n🌐 {t('choose_lang', lang)}"
     image = content.welcome_image()
-    sent = False
     if image and len(caption) <= 1024:
         try:
             await message.answer_photo(FSInputFile(image), caption=caption, parse_mode="HTML",
-                                       reply_markup=kb.lang_kb(lang))
-            sent = True
+                                       reply_markup=kb.main_menu(lang))
+            return
         except Exception:
             log.exception("Kutib olish rasmini yuborib bo'lmadi")
-    if not sent:
-        await message.answer(caption, parse_mode="HTML", reply_markup=kb.lang_kb(lang))
-    await message.answer(t("menu_hint", lang), reply_markup=kb.main_menu(lang))
+    await message.answer(caption, parse_mode="HTML", reply_markup=kb.main_menu(lang))
 
 
 @router.message(CommandStart())
@@ -75,11 +70,8 @@ async def cmd_start(message: Message, command: CommandObject, state: FSMContext,
         return
     if payload in ("enroll", "teacher"):
         await state.update_data(pending=payload)
-    if payload and not prefs.get_lang(message.from_user.id):
-        # kanal havolasi orqali kelgan yangi foydalanuvchi: avval til, keyin o'sha bo'lim
-        await message.answer(t("choose_lang", lang), reply_markup=kb.lang_kb())
-        return
-    await show_menu(message, lang, content)  # salomlashish postida til tugmalari bor
+    # /start: avval faqat til tanlash, keyin tanlangan tilda salomlashish (set_lang)
+    await message.answer(t("choose_lang", lang), reply_markup=kb.lang_kb(prefs.get_lang(message.from_user.id)))
 
 
 @router.message(Command("menu"))
