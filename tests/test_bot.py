@@ -39,6 +39,8 @@ class FakeSession(BaseSession):
                            chat=Chat(id=chat_id, type="private" if chat_id > 0 else "supergroup"),
                            from_user=User(id=42, is_bot=True, first_name="Bot"),
                            text=getattr(method, "text", None))
+        if rt is User:
+            return User(id=42, is_bot=True, first_name="Bot", username="NavoiTestBot")
         if rt is MessageId:
             return MessageId(message_id=next(_ids))
         return True
@@ -260,19 +262,21 @@ def test_quiz_flow_recommends_level_and_prefills_form():
         h = Harness()
         h.prefs.set_lang(h.user.id, "de")
         await h.send("🧩 Niveau-Test")
-        assert "Niveau" in h.last()
-        await h.click("qz:start")
+        assert "Urkunde" in h.last()
+        await h.send("Timur")                      # bola ismi
+        assert "Timur, los geht's" in h.last()
         score = 0
         for qi, q in enumerate(QUESTIONS):
             photo = [m for m in h.session.sent if isinstance(m, SendPhoto)][-1]
-            assert photo.caption.startswith(f"{qi + 1}/{len(QUESTIONS)}")
-            # 4 ta to'g'ri, 2 ta "bilmaydi"
-            choice = str(q.correct) if qi < 4 else "x"
+            assert photo.caption.startswith(f"{qi + 1}/{len(QUESTIONS)}") and "Timur" in photo.caption
+            # 6 ta to'g'ri, 2 ta "bilmaydi"
+            choice = str(q.correct) if qi < 6 else "x"
             await h.click(f"qz:{qi}:{score}:{choice}")
-            score += qi < 4
-        assert "4/6" in h.last() and "Mittelstufe" in h.last()
+            score += qi < 6
+        diploma = [m for m in h.session.sent if isinstance(m, SendPhoto)][-1]
+        assert "6/8" in diploma.caption and "Mittelstufe" in diploma.caption and "Timur" in diploma.caption
         csv = (h.tmp / "Testlar.csv").read_text(encoding="utf-8-sig")
-        assert "4/6" in csv and "O'rta guruh" in csv
+        assert "6/8" in csv and "O'rta guruh" in csv and "Timur" in csv
         await h.click("qz:enroll:intermediate")
         for answer in ["Aziza", "+49 151 1234567", "Berlin", "Timur", "9", "Usbekisch",
                        "🏫 Vor Ort (Berlin)", "Samstag", "⏭ Überspringen", "⏭ Überspringen"]:
@@ -424,7 +428,7 @@ def test_webapp_enroll_flow():
             await h.send(web_app_data=WebAppData(data='{"v":1,"action":"trial","lang":"uz"}', button_text="x"))
             assert "Bepul sinov darsi" in h.last()
             await h.send(web_app_data=WebAppData(data='{"v":1,"action":"quiz","lang":"uz"}', button_text="x"))
-            assert "darajasini aniqlaymiz" in h.last()
+            assert "sayohati" in h.last()
 
             await h.send(web_app_data=WebAppData(data=WEBAPP_PAYLOAD, button_text="x"))
             admin = h.session.texts(ADMIN_CHAT)[-1]
@@ -440,4 +444,18 @@ def test_webapp_enroll_flow():
         finally:
             webapp.state.update(url="", ok=False, mode="full")
 
+    run(go())
+
+
+def test_quiz_name_step_lets_menu_and_questions_through():
+    async def go():
+        h = Harness()
+        h.prefs.set_lang(h.user.id, "ru")
+        await h.send(T["btn_quiz"]["ru"])
+        await h.send(T["btn_prices"]["ru"])          # menyu tugmasi ism emas
+        assert "60 €" in h.last()
+        await h.send("/start test")                 # kanal havolasi testni ochadi
+        assert "Путешествие" in h.last()
+        await h.send("Сколько стоит занятие у вас?")  # savol ism emas
+        assert "начинаем" not in h.last()
     run(go())

@@ -236,6 +236,7 @@ Kanal postlari uchun to'g'ridan-to'g'ri havola: `https://t.me/NavoiZentrumBot?st
    - Farzandni yozdirish uchun: `https://t.me/NavoiZentrumBot?start=enroll`
    - Pedagoglar uchun: `https://t.me/NavoiZentrumBot?start=teacher`
    - Bepul sinov darsi uchun: `https://t.me/NavoiZentrumBot?start=trial`
+   - Daraja testi uchun: `https://t.me/NavoiZentrumBot?start=test`
 3. Kanal tavsifiga ham bot havolasini qo'ying: "Savollar va ro'yxatdan o'tish: @NavoiZentrumBot".
 
 ## Maxfiylik (GDPR / DSGVO)

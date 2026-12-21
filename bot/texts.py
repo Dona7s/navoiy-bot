@@ -216,16 +216,32 @@ T: dict[str, dict[str, str]] = {
     # ---------- Daraja testi ----------
     "btn_quiz": {"uz": "🧩 Darajani aniqlash testi", "ru": "🧩 Тест на уровень", "de": "🧩 Niveau-Test"},
     "quiz_intro": {
-        "uz": "🧩 Farzandingizning o'zbek tili darajasini aniqlaymiz!\n\n6 ta qisqa savol, 2 daqiqa. Farzandingizni yoningizga "
-              "chaqiring, rasmni ko'rsating va u aytgan javobni bosing. Bilmasa, «🤷 Bilmaydi» tugmasini bosing — bu ham normal! 😊",
-        "ru": "🧩 Определим уровень узбекского у вашего ребёнка!\n\n6 коротких вопросов, 2 минуты. Позовите ребёнка, покажите "
-              "картинку и нажмите ответ, который он назовёт. Не знает — нажмите «🤷 Не знает», это нормально! 😊",
-        "de": "🧩 Wir ermitteln das Usbekisch-Niveau Ihres Kindes!\n\n6 kurze Fragen, 2 Minuten. Holen Sie Ihr Kind dazu, zeigen "
-              "Sie das Bild und tippen Sie die Antwort, die es nennt. Weiß es etwas nicht — «🤷 Weiß nicht» tippen, ganz normal! 😊",
+        "uz": "🧩 <b>O'zbek tili sayohati!</b>\n\nFarzandingizni yoningizga chaqiring 👧🧒 8 ta rasmli savol, 3 bosqich: "
+              "so'zlar → o'qish → grammatika va maqol. Har to'g'ri javob uchun ⭐ yulduz, oxirida esa "
+              "<b>shaxsiy diplom</b> 🏅\n\nRasmni ko'rsating va farzandingiz aytgan javobni bosing. Bilmasa — «🤷 Bilmaydi», "
+              "bu ham normal! 😊\n\n✍️ <b>Farzandingizning ismini yozing</b> — diplomga yozamiz:",
+        "ru": "🧩 <b>Путешествие по узбекскому языку!</b>\n\nПозовите ребёнка 👧🧒 8 вопросов с картинками, 3 этапа: "
+              "слова → чтение → грамматика и пословица. За каждый правильный ответ — ⭐, а в конце — "
+              "<b>именной диплом</b> 🏅\n\nПокажите картинку и нажмите ответ ребёнка. Не знает — «🤷 Не знает», "
+              "это нормально! 😊\n\n✍️ <b>Напишите имя ребёнка</b> — мы впишем его в диплом:",
+        "de": "🧩 <b>Die Usbekisch-Reise!</b>\n\nHolen Sie Ihr Kind dazu 👧🧒 8 Bildfragen, 3 Etappen: "
+              "Wörter → Lesen → Grammatik und Sprichwort. Für jede richtige Antwort gibt es ⭐, am Ende eine "
+              "<b>persönliche Urkunde</b> 🏅\n\nZeigen Sie das Bild und tippen Sie die Antwort Ihres Kindes. Weiß es etwas nicht — "
+              "«🤷 Weiß nicht», ganz normal! 😊\n\n✍️ <b>Schreiben Sie den Namen Ihres Kindes</b> — er kommt auf die Urkunde:",
     },
-    "btn_quiz_start": {"uz": "▶️ Boshlash", "ru": "▶️ Начать", "de": "▶️ Starten"},
-    "quiz_right": {"uz": "✅ To'g'ri! Barakalla!", "ru": "✅ Верно! Молодец!", "de": "✅ Richtig! Super!"},
-    "quiz_wrong": {"uz": "Hechqisi yo'q, davom etamiz!", "ru": "Ничего страшного, продолжаем!", "de": "Macht nichts, weiter geht's!"},
+    "btn_quiz_noname": {"uz": "▶️ Ismsiz boshlash", "ru": "▶️ Начать без имени", "de": "▶️ Ohne Namen starten"},
+    "quiz_go": {"uz": "Zo'r! {name}, boshladik! 🚀", "ru": "Отлично! {name}, начинаем! 🚀",
+                "de": "Super! {name}, los geht's! 🚀"},
+    "quiz_right": {"uz": "✅ To'g'ri! Barakalla! {answer}", "ru": "✅ Верно! Молодец! {answer}",
+                   "de": "✅ Richtig! Super! {answer}"},
+    "quiz_wrong": {"uz": "Hechqisi yo'q! To'g'ri javob: {answer}", "ru": "Ничего! Правильный ответ: {answer}",
+                   "de": "Macht nichts! Richtig wäre: {answer}"},
+    "quiz_result_name": {"uz": "🏅 <b>{name}</b> uchun diplom tayyor!", "ru": "🏅 Диплом для <b>{name}</b> готов!",
+                         "de": "🏅 Die Urkunde für <b>{name}</b> ist fertig!"},
+    "btn_quiz_share": {"uz": "📤 Do'stlarga ulashish", "ru": "📤 Поделиться с друзьями", "de": "📤 Mit Freunden teilen"},
+    "quiz_share_text": {"uz": "Farzandingizning o'zbek tili darajasini 2 daqiqada aniqlang! 🧩",
+                        "ru": "Узнайте уровень узбекского у вашего ребёнка за 2 минуты! 🧩",
+                        "de": "Testen Sie das Usbekisch-Niveau Ihres Kindes in 2 Minuten! 🧩"},
     "quiz_result": {
         "uz": "🏁 Natija: {stars} {score}/{total}\n\n{praise}\n\n👉 Tavsiya: <b>{group}</b>\n\n"
               "<i>Aniq darajani birinchi bepul sinov darsida o'qituvchi aniqlaydi.</i>",

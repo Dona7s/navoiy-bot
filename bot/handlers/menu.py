@@ -13,6 +13,7 @@ from ..content import Content
 from ..storage import UserPrefs
 from ..texts import LANGS, all_variants, t
 from .form import offer_enroll, start_form
+from .quiz import quiz_intro
 from .trial import show_slots
 
 log = logging.getLogger(__name__)
@@ -44,7 +45,12 @@ async def cmd_start(message: Message, command: CommandObject, state: FSMContext,
     await state.clear()
     payload = (command.args or "").strip()
     lang = user_lang(message.from_user, prefs)
-    # Kanal postlaridagi havola: t.me/<bot>?start=enroll, ?start=teacher yoki ?start=trial
+    # Kanal postlaridagi havola: t.me/<bot>?start=enroll, ?start=teacher, ?start=trial yoki ?start=test
+    if payload == "test" and prefs.get_lang(message.from_user.id):
+        await quiz_intro(message, state, prefs)
+        return
+    if payload == "test":
+        await state.update_data(pending="test")
     if payload == "trial" and prefs.get_lang(message.from_user.id):
         await show_slots(message, state, message.from_user, lang, content, data["bookings"])
         return
@@ -91,6 +97,8 @@ async def set_lang(cb: CallbackQuery, state: FSMContext, prefs: UserPrefs, conte
         await show_slots(cb.message, state, cb.from_user, lang, content, data["bookings"])
     elif pending == "enroll":
         await offer_enroll(cb.message, state, lang)
+    elif pending == "test":
+        await quiz_intro(cb.message, state, prefs, lang)
     elif pending:
         await start_form(cb.message, state, "teacher", lang)
 

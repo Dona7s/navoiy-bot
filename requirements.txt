@@ -4,3 +4,4 @@ anthropic==2.23.0
 PyYAML==6.0.5
 python-dotenv>=1.0
 tzdata
+pillow>=10.4
