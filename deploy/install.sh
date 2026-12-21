@@ -102,7 +102,7 @@ RestartSec=5
 WantedBy=multi-user.target
 EOF2
 
-# GitHub'da o'zgarish bo'lsa (masalan content.yaml) — har 5 daqiqada avtomatik yangilash
+# GitHub'da o'zgarish bo'lsa (masalan content.yaml) — har daqiqada avtomatik yangilash
 cat > /usr/local/bin/$SERVICE-update <<'EOF3'
 #!/usr/bin/env bash
 set -e
@@ -127,10 +127,10 @@ ExecStart=/usr/local/bin/$SERVICE-update
 EOF4
 cat > /etc/systemd/system/$SERVICE-update.timer <<EOF5
 [Unit]
-Description=Navoi bot: har 5 daqiqada yangilanishni tekshirish
+Description=Navoi bot: har daqiqada yangilanishni tekshirish
 [Timer]
 OnBootSec=2min
-OnUnitActiveSec=5min
+OnUnitActiveSec=1min
 [Install]
 WantedBy=timers.target
 EOF5
