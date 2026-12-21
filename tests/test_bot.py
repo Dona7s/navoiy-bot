@@ -32,6 +32,9 @@ class FakeSession(BaseSession):
 
     async def make_request(self, bot, method, timeout=None):
         self.sent.append(method)
+        body = getattr(method, "text", None) or getattr(method, "caption", None) or ""
+        if isinstance(body, str) and ("<b>" in body or "<i>" in body):  # HTML matn parse_mode'siz ketmasin
+            assert getattr(method, "parse_mode", None) == "HTML", body[:80]
         rt = method.__returning__
         if rt is Message:
             chat_id = getattr(method, "chat_id", 0)

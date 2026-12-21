@@ -66,7 +66,7 @@ async def quiz_intro(message: Message, state: FSMContext, prefs: UserPrefs, lang
     await state.clear()
     await state.set_state(QuizSG.name)
     lang = lang or user_lang(message.from_user, prefs)
-    await message.answer(t("quiz_intro", lang), reply_markup=InlineKeyboardMarkup(inline_keyboard=[[
+    await message.answer(t("quiz_intro", lang), parse_mode="HTML", reply_markup=InlineKeyboardMarkup(inline_keyboard=[[
         InlineKeyboardButton(text=t("btn_quiz_noname", lang), callback_data="qz:start")]]))
 
 
