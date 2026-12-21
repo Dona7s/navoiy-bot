@@ -12,12 +12,14 @@ from .texts import t
 from . import webapp
 
 
-def lang_kb() -> InlineKeyboardMarkup:
+LANG_BUTTONS = (("uz", "🇺🇿 O'zbekcha"), ("ru", "🇷🇺 Русский"), ("de", "🇩🇪 Deutsch"))
+
+
+def lang_kb(current: str | None = None) -> InlineKeyboardMarkup:
+    """Til tugmalari; hozirgi til ✅ bilan belgilanadi."""
     return InlineKeyboardMarkup(inline_keyboard=[[
-        InlineKeyboardButton(text="🇺🇿 O'zbekcha", callback_data="lang:uz"),
-        InlineKeyboardButton(text="🇷🇺 Русский", callback_data="lang:ru"),
-        InlineKeyboardButton(text="🇩🇪 Deutsch", callback_data="lang:de"),
-    ]])
+        InlineKeyboardButton(text=f"✅ {label}" if code == current else label, callback_data=f"lang:{code}")
+        for code, label in LANG_BUTTONS]])
 
 
 def main_menu(lang: str, level: str | None = None) -> ReplyKeyboardMarkup:
