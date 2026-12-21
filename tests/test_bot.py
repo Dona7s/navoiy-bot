@@ -14,7 +14,7 @@ from bot.config import Config
 from bot.content import Content
 from bot.faq_match import match_faq
 from bot.forms import FORMS
-from bot.handlers import chat, form, menu, quiz, trial, webapp_in
+from bot.handlers import chat, form, menu, quiz, tales, trial, webapp_in
 from bot.main import build_dispatcher
 from bot.storage import Storage, UserPrefs
 from bot.texts import LANGS, T
@@ -41,6 +41,10 @@ class FakeSession(BaseSession):
                            text=getattr(method, "text", None))
         if rt is User:
             return User(id=42, is_bot=True, first_name="Bot", username="NavoiTestBot")
+        if type(method).__name__ == "GetChatMember":
+            from aiogram.types import ChatMemberLeft, ChatMemberMember
+            u = User(id=method.user_id, is_bot=False, first_name="U")
+            return ChatMemberMember(user=u) if method.user_id == 5 else ChatMemberLeft(user=u)
         if rt is MessageId:
             return MessageId(message_id=next(_ids))
         return True
@@ -68,7 +72,7 @@ class Harness:
         self.prefs = UserPrefs(self.tmp)
         self.session = FakeSession()
         self.bot = Bot(TOKEN, session=self.session)
-        for r in (webapp_in.router, form.router, trial.router, quiz.router, menu.router, chat.router):
+        for r in (webapp_in.router, form.router, trial.router, quiz.router, tales.router, menu.router, chat.router):
             r._parent_router = None  # har bir test uchun yangi dispatcher
         self.dp = build_dispatcher(self.config, self.content, self.db, self.prefs, ai)
         self.user = User(id=777, is_bot=False, first_name="Dilnoza", username="dilnoza", language_code="de")
@@ -458,4 +462,52 @@ def test_quiz_name_step_lets_menu_and_questions_through():
         assert "Путешествие" in h.last()
         await h.send("Сколько стоит занятие у вас?")  # savol ism emas
         assert "начинаем" not in h.last()
+    run(go())
+
+
+def test_tales_admin_upload_and_listen():
+    from aiogram.methods import SendVoice
+    from aiogram.types import Voice
+
+    async def go():
+        h = Harness()
+        h.prefs.set_lang(h.user.id, "uz")
+        await h.send("🎧 Ertaklar")
+        kb_ = [m for m in h.session.sent if isinstance(m, SendMessage)][-1].reply_markup
+        assert "🔜" in kb_.inline_keyboard[0][0].text and "Zumrad" in kb_.inline_keyboard[0][0].text
+        await h.click("tl:zumrad")
+        assert "tez orada" in h.last() and "sovg'a" in h.last()
+
+        admin = User(id=5, is_bot=False, first_name="Durdona")
+        voice = Voice(file_id="VOICE1", file_unique_id="u1", duration=180)
+        await h.send(chat_id=ADMIN_CHAT, from_user=admin, voice=voice, caption="#ertak zumrad va qimmat")
+        assert "Zumrad va Qimmat" in h.session.texts(ADMIN_CHAT)[-1]
+        await h.send(chat_id=ADMIN_CHAT, from_user=admin, voice=Voice(file_id="V2", file_unique_id="u2", duration=60),
+                     caption="#ertak Oy bilan quyosh")
+        assert "yangi ertak" in h.session.texts(ADMIN_CHAT)[-1]
+
+        await h.click("tl:zumrad")
+        sent = [m for m in h.session.sent if isinstance(m, SendVoice)]
+        assert sent and sent[-1].voice == "VOICE1" and "Zumrad" in sent[-1].caption
+        await h.click("tl:list")
+        rows = [m for m in h.session.sent if isinstance(m, SendMessage)][-1].reply_markup.inline_keyboard
+        assert rows[0][0].text.startswith("🎧") and "Oy bilan quyosh" in rows[-1][0].text
+
+        await h.send("/ertaklar", chat_id=ADMIN_CHAT, from_user=admin)
+        assert "1 marta tinglandi" in h.session.texts(ADMIN_CHAT)[-1]
+        await h.send("/ertak_ochir Oy bilan quyosh", chat_id=ADMIN_CHAT, from_user=admin)
+        assert "o'chirildi" in h.session.texts(ADMIN_CHAT)[-1]
+        # admin guruhi a'zosi botga shaxsiy chatda izohsiz ovoz yuboradi
+        h.user, saved = admin, h.user
+        await h.send(voice=Voice(file_id="V3", file_unique_id="u3", duration=90))
+        assert "qaysi ertak" in [m for m in h.session.sent if isinstance(m, SendMessage)][-1].text
+        await h.click("tla:sholgom")
+        assert "Katta sholg'om" in h.session.texts(admin.id)[-1]
+        await h.send(voice=Voice(file_id="V4", file_unique_id="u4", duration=30))
+        await h.send("Alla")
+        assert "Alla" in h.session.texts(admin.id)[-1] and "yangi ertak" in h.session.texts(admin.id)[-1]
+        h.user = saved
+        stranger = User(id=6, is_bot=False, first_name="X")
+        await h.send(voice=voice, caption="#ertak Begona", from_user=stranger)
+        assert "Begona" not in (h.tmp / "tales.json").read_text(encoding="utf-8")
     run(go())

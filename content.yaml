@@ -172,6 +172,71 @@ prices:
 
 # Ko'p so'raladigan savollar (FAQ). Yangi savol qo'shish uchun
 # bitta blokni nusxa ko'chirib, pastga qo'shing.
+# ---------- 🎧 Ertaklar va she'rlar ----------
+# Ovoz qo'shish: audio yoki ovozli xabarni admin guruhiga yuboring, izohiga "#ertak Nomi" yozing
+# (masalan: #ertak Zumrad va Qimmat). Ro'yxatda yo'q nom yozsangiz — yangi ertak bo'lib qo'shiladi.
+# Ovozi hali yo'q ertaklar botda 🔜 belgisi bilan ko'rinadi. Tartibni shu yerda o'zgartirsa bo'ladi.
+# question — tinglagandan keyin ota-ona bolaga beradigan savol (o'zbekcha).
+ertaklar:
+  - id: zumrad
+    emoji: "👧"
+    title: {uz: "Zumrad va Qimmat", ru: "Зумрад и Киммат", de: "Sumrad und Kimmat"}
+    about:
+      uz: "Mehnatkash Zumrad va erka Qimmat haqida o'zbek xalq ertagi."
+      ru: "Узбекская народная сказка о трудолюбивой Зумрад и избалованной Киммат."
+      de: "Usbekisches Volksmärchen über die fleißige Sumrad und die verwöhnte Kimmat."
+    question: {uz: "Nega Zumrad sovg'a oldi? Sen kimga o'xshashni xohlaysan?"}
+  - id: urtoqmoq
+    emoji: "🪵"
+    title: {uz: "Ur, to'qmoq!", ru: "Бей, дубинка!", de: "Schlag zu, Knüppel!"}
+    about:
+      uz: "Sehrli dasturxon, oltin tupuradigan echki va ayyor boyni jazolagan to'qmoq haqida kulgili ertak."
+      ru: "Весёлая сказка о волшебной скатерти, чудесной козе и дубинке, которая проучила хитреца."
+      de: "Lustiges Märchen vom Zaubertischtuch, einer Wunderziege und einem Knüppel, der einen Schlaumeier bestraft."
+    question: {uz: "To'qmoq nima qildi? Sen sehrli narsang bo'lsa, nima qilarding?"}
+  - id: tulki_laylak
+    emoji: "🦊"
+    title: {uz: "Tulki bilan laylak", ru: "Лиса и аист", de: "Fuchs und Storch"}
+    about:
+      uz: "Mehmonni qanday kutish kerakligi haqida qisqa va qiziqarli ertak."
+      ru: "Короткая и весёлая сказка о том, как нужно встречать гостей."
+      de: "Kurzes, lustiges Märchen darüber, wie man Gäste empfängt."
+    question: {uz: "Laylak nega ovqat yeya olmadi? Mehmonga qanday dasturxon yozamiz?"}
+  - id: sholgom
+    emoji: "🥕"
+    title: {uz: "Katta sholg'om", ru: "Репка", de: "Die große Rübe"}
+    about:
+      uz: "Hamma birga bo'lsa, eng katta ish ham bitadi! Kichkintoylar uchun."
+      ru: "Вместе всё получится! Для самых маленьких."
+      de: "Gemeinsam schafft man alles! Für die Kleinsten."
+    question: {uz: "Sholg'omni kim-kim tortdi? Eng oxirida kim yordam berdi?"}
+  - id: uloqchalar
+    emoji: "🐐"
+    title: {uz: "Echki ona va uch uloqcha", ru: "Коза и три козлёнка", de: "Die Ziegenmutter und drei Geißlein"}
+    about:
+      uz: "Eshikni begonaga ochmagan aqlli uloqchalar haqida."
+      ru: "О смышлёных козлятах, которые не открыли дверь чужому."
+      de: "Von klugen Geißlein, die Fremden nicht die Tür öffnen."
+    question: {uz: "Uloqchalar bo'rini qanday tanidi? Begona kishi eshik qoqsa, nima qilamiz?"}
+  - id: boychechak
+    emoji: "🌼"
+    kind: she'r
+    title: {uz: "Boychechak (xalq qo'shig'i)", ru: "Бойчечак (народная песня)", de: "Boychechak (Volkslied)"}
+    about:
+      uz: "Bahor va Navro'zni kutib olish qo'shig'i."
+      ru: "Песня о встрече весны и Навруза."
+      de: "Lied zur Begrüßung von Frühling und Nouruz."
+    question: {uz: "Boychechak qachon ochiladi? Bahorda yana nimalar bo'ladi?"}
+  - id: laylak_keldi
+    emoji: "🕊"
+    kind: she'r
+    title: {uz: "Laylak keldi (xalq qo'shig'i)", ru: "Аист прилетел (народная песня)", de: "Der Storch ist da (Volkslied)"}
+    about:
+      uz: "Bolalar yod oladigan qisqa va quvnoq xalq qo'shig'i."
+      ru: "Короткая весёлая народная песенка, которую дети легко запоминают."
+      de: "Kurzes, fröhliches Volkslied zum Auswendiglernen."
+    question: {uz: "Laylak qachon keladi? Qo'shiqni birga aytamizmi?"}
+
 faq:
   - question:
       uz: "Farzandim o'zbekcha umuman bilmaydi. Qabul qilasizlarmi?"

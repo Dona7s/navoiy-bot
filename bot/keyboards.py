@@ -29,10 +29,11 @@ def main_menu(lang: str, level: str | None = None) -> ReplyKeyboardMarkup:
         keyboard=[
             [b("btn_enroll")],
             [b("btn_trial"), b("btn_quiz")],
+            [b("btn_tales"), b("btn_channel")],
             [b("btn_courses"), b("btn_prices")],
             [b("btn_faq"), b("btn_about")],
             [b("btn_teacher"), b("btn_contact")],
-            [b("btn_channel"), b("btn_human")],
+            [b("btn_human")],
             last,
         ],
         resize_keyboard=True,

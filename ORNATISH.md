@@ -229,6 +229,21 @@ trial:
 
 Kanal postlari uchun to'g'ridan-to'g'ri havola: `https://t.me/NavoiZentrumBot?start=trial`
 
+## 🎧 Audio ertaklar
+
+Menyuda "🎧 Ertaklar" tugmasi bor. Ota-ona ertakni tanlaydi, bot ovozni yuboradi va tinglagandan keyin bolaga beriladigan savolni ko'rsatadi.
+
+**Ovoz qo'shish (eng oson yo'l):**
+1. Telegram'da botning o'ziga (shaxsiy chatda) ovozli xabar yoki audio fayl yuboring. Siz admin guruhining a'zosi bo'lishingiz kerak.
+2. Bot "Bu qaysi ertak?" deb so'raydi. Ro'yxatdan tanlang yoki yangi nomini yozib yuboring.
+3. Tamom: ertak darrov botda paydo bo'ladi.
+
+Yana bir yo'l: audio faylni admin guruhiga izohi bilan yuboring, masalan `#ertak Zumrad va Qimmat`.
+
+Admin guruhidagi buyruqlar: `/ertaklar` (ro'yxat va necha marta tinglangani), `/ertak_ochir Nomi` (ovozni o'chirish).
+
+Ro'yxat, qisqacha mazmun va savollar `content.yaml` faylining `ertaklar:` qismida. Ovozi yo'q ertaklar 🔜 belgisi bilan ko'rinadi. Kanal uchun havola: `https://t.me/NavoiZentrumBot?start=ertak`
+
 ## Telegram kanal bilan bog'lash
 
 1. Telegram kanal oching, masalan `@navoi_zentrum_berlin`, va uning havolasini `content.yaml` dagi `channel_url` qatoriga yozing.
@@ -237,6 +252,7 @@ Kanal postlari uchun to'g'ridan-to'g'ri havola: `https://t.me/NavoiZentrumBot?st
    - Pedagoglar uchun: `https://t.me/NavoiZentrumBot?start=teacher`
    - Bepul sinov darsi uchun: `https://t.me/NavoiZentrumBot?start=trial`
    - Daraja testi uchun: `https://t.me/NavoiZentrumBot?start=test`
+   - Audio ertaklar uchun: `https://t.me/NavoiZentrumBot?start=ertak`
 3. Kanal tavsifiga ham bot havolasini qo'ying: "Savollar va ro'yxatdan o'tish: @NavoiZentrumBot".
 
 ## Maxfiylik (GDPR / DSGVO)

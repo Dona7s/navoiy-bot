@@ -10,17 +10,18 @@ from .ai import AIHelper
 from .config import load_config
 from .content import Content
 from . import webapp
-from .handlers import chat, form, menu, quiz, trial, webapp_in
+from .handlers import chat, form, menu, quiz, tales, trial, webapp_in
 from .storage import Storage, UserPrefs
 from .texts import t
+from .tales import Tales
 from .trial import Bookings
 
 COMMANDS = {
-    "uz": [("start", "Boshlash"), ("menu", "Menyu"), ("enroll", "Farzandni yozdirish"), ("test", "Daraja testi"), ("trial", "Bepul sinov darsi"),
+    "uz": [("start", "Boshlash"), ("menu", "Menyu"), ("enroll", "Farzandni yozdirish"), ("test", "Daraja testi"), ("trial", "Bepul sinov darsi"), ("ertak", "Ertaklar"),
            ("teacher", "Pedagog bo'lish"), ("lang", "Tilni o'zgartirish"), ("privacy", "Maxfiylik")],
-    "ru": [("start", "Начать"), ("menu", "Меню"), ("enroll", "Записать ребёнка"), ("test", "Тест на уровень"), ("trial", "Пробный урок"),
+    "ru": [("start", "Начать"), ("menu", "Меню"), ("enroll", "Записать ребёнка"), ("test", "Тест на уровень"), ("trial", "Пробный урок"), ("ertak", "Сказки"),
            ("teacher", "Стать педагогом"), ("lang", "Сменить язык"), ("privacy", "Конфиденциальность")],
-    "de": [("start", "Start"), ("menu", "Menü"), ("enroll", "Kind anmelden"), ("test", "Niveau-Test"), ("trial", "Probestunde"),
+    "de": [("start", "Start"), ("menu", "Menü"), ("enroll", "Kind anmelden"), ("test", "Niveau-Test"), ("trial", "Probestunde"), ("ertak", "Märchen"),
            ("teacher", "Lehrkraft werden"), ("lang", "Sprache ändern"), ("privacy", "Datenschutz")],
 }
 
@@ -31,11 +32,12 @@ def build_dispatcher(config, content, storage, prefs, ai, bookings: Bookings | N
     # Bu obyektlar handler funksiyalariga nomi bo'yicha uzatiladi (config, content, db, prefs, ai, bookings)
     bookings = bookings or Bookings(config.data_dir)
     dp = Dispatcher(storage=MemoryStorage(), config=config, content=content, db=storage, prefs=prefs, ai=ai,
-                    bookings=bookings)
+                    bookings=bookings, tales=Tales(config.data_dir, content.raw.get("ertaklar")))
     dp.include_router(webapp_in.router)  # mini ilova ma'lumoti — har qanday holatda birinchi
     dp.include_router(form.router)   # anketa birinchi: anketa paytidagi javoblar menyuga ketmasin
     dp.include_router(trial.router)
     dp.include_router(quiz.router)
+    dp.include_router(tales.router)
     dp.include_router(menu.router)
     dp.include_router(chat.router)
     return dp

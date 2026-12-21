@@ -214,6 +214,34 @@ T: dict[str, dict[str, str]] = {
         "de": "✅ Ihre Anfrage ist eingegangen. Ihre Daten werden innerhalb von 30 Tagen gelöscht.",
     },
     # ---------- Daraja testi ----------
+    "btn_tales": {"uz": "🎧 Ertaklar", "ru": "🎧 Сказки", "de": "🎧 Märchen"},
+    "btn_tales_more": {"uz": "📚 Boshqa ertaklar", "ru": "📚 Другие сказки", "de": "📚 Weitere Märchen"},
+    "tales_intro": {
+        "uz": "🎧 <b>Ertaklar va she'rlar</b>\n\nFarzandingiz bilan birga tinglang: o'zbekcha ertak va she'rlar "
+              "bola tilini eng yoqimli yo'l bilan boyitadi. Uxlashdan oldin bitta ertak — ajoyib odat! 🌙\n\n"
+              "🎧 — ovozi bor, 🔜 — tez orada",
+        "ru": "🎧 <b>Сказки и стихи</b>\n\nСлушайте вместе с ребёнком: узбекские сказки и стихи — самый приятный "
+              "способ развивать язык. Одна сказка перед сном — прекрасная привычка! 🌙\n\n"
+              "🎧 — есть аудио, 🔜 — скоро",
+        "de": "🎧 <b>Märchen und Gedichte</b>\n\nHören Sie gemeinsam mit Ihrem Kind: usbekische Märchen und Gedichte "
+              "sind der schönste Weg, die Sprache zu stärken. Ein Märchen vor dem Schlafengehen — eine tolle "
+              "Gewohnheit! 🌙\n\n🎧 — mit Audio, 🔜 — bald verfügbar",
+    },
+    "tales_empty": {
+        "uz": "🎧 Ertaklar bo'limi tez orada ochiladi!",
+        "ru": "🎧 Раздел сказок скоро откроется!",
+        "de": "🎧 Die Märchen-Rubrik startet bald!",
+    },
+    "tale_question": {
+        "uz": "🤔 <b>Tinglagandan keyin so'rang:</b> {q}",
+        "ru": "🤔 <b>После прослушивания спросите ребёнка:</b> {q}",
+        "de": "🤔 <b>Fragen Sie Ihr Kind danach:</b> {q}",
+    },
+    "tale_soon": {
+        "uz": "🔜 Bu ertakning ovozi tez orada qo'shiladi.",
+        "ru": "🔜 Аудио этой сказки скоро появится.",
+        "de": "🔜 Das Audio zu diesem Märchen kommt bald.",
+    },
     "btn_quiz": {"uz": "🧩 Darajani aniqlash testi", "ru": "🧩 Тест на уровень", "de": "🧩 Niveau-Test"},
     "quiz_intro": {
         "uz": "🧩 <b>O'zbek tili sayohati!</b>\n\nFarzandingizni yoningizga chaqiring 👧🧒 8 ta rasmli savol, 3 bosqich: "
