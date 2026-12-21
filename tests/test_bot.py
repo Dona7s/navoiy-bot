@@ -413,17 +413,17 @@ def test_webapp_enroll_flow():
         h.prefs.set_lang(h.user.id, "uz")
         webapp.state.update(url="https://example.github.io/navoiy-bot/", ok=True)
         try:
-            await h.send("/menu")  # bot chat ko'rinishida; oxirgi qatorda «✨ Mini ilova»
+            await h.send("/menu")  # «Farzandimni yozdirish» mini ilovani ochadi, chat-anketa oxirgi qatorda
             kbd = [m for m in h.session.sent if isinstance(m, SendMessage)][-1].reply_markup.keyboard
-            assert kbd[0][0].text == "📝 Farzandimni yozdirish" and not kbd[0][0].web_app
-            app = kbd[-1][-1]
-            assert app.text == "✨ Mini ilova" and app.web_app.url == "https://example.github.io/navoiy-bot/?lang=uz"
-            await h.send("📝 Farzandimni yozdirish")  # chat-anketa boshlanadi
+            app = kbd[0][0]
+            assert app.text == "📝 Farzandimni yozdirish" and app.web_app.url == "https://example.github.io/navoiy-bot/?lang=uz"
+            assert kbd[-1][-1].text == "💬 Chatda yozdirish" and not kbd[-1][-1].web_app
+            await h.send("💬 Chatda yozdirish")  # chat-anketa boshlanadi
             assert "Ismingiz" in h.last()
             await h.send("/menu")
             await h.click("qz:enroll:beginner")
             kbd = [m for m in h.session.sent if isinstance(m, SendMessage)][-2].reply_markup
-            assert kbd.keyboard[-1][-1].web_app.url.endswith("?lang=uz&level=beginner")
+            assert kbd.keyboard[0][0].web_app.url.endswith("?lang=uz&level=beginner")
             webapp.state["mode"] = "form"  # faqat anketa rejimi
             assert webapp.url_for("ru") == "https://example.github.io/navoiy-bot/?lang=ru&view=form"
             webapp.state["mode"] = "full"

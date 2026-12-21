@@ -22,12 +22,15 @@ def lang_kb() -> InlineKeyboardMarkup:
 
 def main_menu(lang: str, level: str | None = None) -> ReplyKeyboardMarkup:
     b = lambda key: KeyboardButton(text=t(key, lang))  # noqa: E731
+    enroll = b("btn_enroll")
     last = [b("btn_lang")]
-    if webapp.enabled():  # bot avval chat ko'rinishida; shu tugma ilova ko'rinishini ochadi
-        last.append(KeyboardButton(text=t("btn_app", lang), web_app=WebAppInfo(url=webapp.url_for(lang, level))))
+    if webapp.enabled():
+        # «Farzandimni yozdirish» mini ilovadagi formani ochadi; chat-anketa — oxirgi qatorda
+        enroll = KeyboardButton(text=t("btn_enroll", lang), web_app=WebAppInfo(url=webapp.url_for(lang, level)))
+        last.append(b("btn_enroll_chat"))
     return ReplyKeyboardMarkup(
         keyboard=[
-            [b("btn_enroll")],
+            [enroll],
             [b("btn_trial"), b("btn_quiz")],
             [b("btn_tales"), b("btn_channel")],
             [b("btn_courses"), b("btn_prices")],

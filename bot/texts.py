@@ -284,15 +284,16 @@ T: dict[str, dict[str, str]] = {
     "btn_app": {"uz": "✨ Mini ilova", "ru": "✨ Мини-приложение", "de": "✨ Mini-App"},
     "webapp_hint": {
         "uz": "📝 Anketani ikki usulda to'ldirishingiz mumkin:\n\n"
-              "✨ Pastdagi «✨ Mini ilova» tugmasi — chiroyli forma ochiladi.\n"
+              "✨ Pastdagi «📝 Farzandimni yozdirish» tugmasi — chiroyli forma ochiladi.\n"
               "💬 Yoki shu yerda, chatda savol-javob tarzida 👇",
         "ru": "📝 Анкету можно заполнить двумя способами:\n\n"
-              "✨ Кнопка «✨ Мини-приложение» внизу — откроется удобная форма.\n"
+              "✨ Кнопка «📝 Записать ребёнка» внизу — откроется удобная форма.\n"
               "💬 Или прямо здесь, в чате, вопрос за вопросом 👇",
         "de": "📝 Sie können das Formular auf zwei Arten ausfüllen:\n\n"
-              "✨ Unten „✨ Mini-App“ — ein schönes Formular öffnet sich.\n"
+              "✨ Unten „📝 Kind anmelden“ — ein schönes Formular öffnet sich.\n"
               "💬 Oder hier im Chat, Frage für Frage 👇",
     },
+    "btn_enroll_chat": {"uz": "💬 Chatda yozdirish", "ru": "💬 Запись в чате", "de": "💬 Im Chat anmelden"},
     "btn_chat_form": {"uz": "💬 Chatda to'ldirish", "ru": "💬 Заполнить в чате", "de": "💬 Im Chat ausfüllen"},
     "webapp_bad": {
         "uz": "😔 Anketa to'liq kelmadi. Iltimos, qaytadan urinib ko'ring yoki chatda to'ldiring.",

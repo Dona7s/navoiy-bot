@@ -185,7 +185,7 @@ Barcha savol va javoblar Google Sheets'dagi **"Savollar"** varag'ida saqlanadi. 
 
 ## Mini ilova: chiroyli anketa (bir marta yoqiladi)
 
-Bot avvalgidek chat ko'rinishida ochiladi. Menyuning pastki qatoridagi **«✨ Mini ilova»** tugmasi bot ichida chiroyli anketa sahifasini ochadi (3 tilda, Navoiy portreti bilan). «📝 Farzandimni yozdirish» tugmasi esa chatdagi oddiy anketani boshlaydi. Sahifa bepul **GitHub Pages** orqali ishlaydi. Uni bir marta yoqish kerak:
+Bot avvalgidek chat ko'rinishida ochiladi. **«📝 Farzandimni yozdirish»** tugmasi bot ichida chiroyli anketa sahifasini (mini ilova) ochadi (3 tilda, Navoiy portreti bilan). Menyuning pastki qatoridagi «💬 Chatda yozdirish» tugmasi esa chatdagi oddiy savol-javob anketasini boshlaydi. Sahifa bepul **GitHub Pages** orqali ishlaydi. Uni bir marta yoqish kerak:
 
 1. GitHub'da `navoiy-bot` repo'sini oching va yuqoridagi **Settings** (⚙️ Sozlamalar) bo'limiga kiring.
 2. Chap menyudan **Pages** ni tanlang.
@@ -193,7 +193,7 @@ Bot avvalgidek chat ko'rinishida ochiladi. Menyuning pastki qatoridagi **«✨ M
 4. **Branch** qatorida `main` va yonidagi papkadan `/docs` ni tanlab, **Save** ni bosing.
 5. 1–2 daqiqadan keyin sahifa `https://dona7s.github.io/navoiy-bot/` manzilida ochiladi.
 
-`content.yaml` da `webapp_url` yozilgan bo'lsa, menyuda «✨ Mini ilova» tugmasi doim ko'rinadi. Yangi tugma ko'rinishi uchun botda /start ni bosing.
+`content.yaml` da `webapp_url` yozilgan bo'lsa, «📝 Farzandimni yozdirish» doim mini ilovani ochadi (`webapp_url` ni bo'sh qoldirsangiz — yana chat-anketa). Yangi tugma ko'rinishi uchun botda /start ni bosing.
 
 - Anketa yuborilgach, ma'lumot avvalgidek admin guruhga va Google Sheets'ga tushadi.
 - Sahifa ishlamasa yoki ota-onaning Telegram'i eski bo'lsa, «💬 Chatda to'ldirish» tugmasi orqali oddiy chat-anketa ishlaydi.
