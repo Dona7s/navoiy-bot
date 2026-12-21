@@ -24,11 +24,13 @@ def lang_kb(current: str | None = None) -> InlineKeyboardMarkup:
 
 def main_menu(lang: str, level: str | None = None) -> ReplyKeyboardMarkup:
     b = lambda key: KeyboardButton(text=t(key, lang))  # noqa: E731
-    enroll = b("btn_enroll")
+    enroll, teacher = b("btn_enroll"), b("btn_teacher")
     last = [b("btn_lang")]
     if webapp.enabled():
-        # «Farzandimni yozdirish» mini ilovadagi formani ochadi; chat-anketa — oxirgi qatorda
+        # «Farzandimni yozdirish» va «Pedagog bo'lish» mini ilovadagi formani ochadi; chat-anketa — oxirgi qatorda
         enroll = KeyboardButton(text=t("btn_enroll", lang), web_app=WebAppInfo(url=webapp.url_for(lang, level)))
+        teacher = KeyboardButton(text=t("btn_teacher", lang),
+                                 web_app=WebAppInfo(url=webapp.url_for(lang, form="teacher")))
         last.append(b("btn_enroll_chat"))
     return ReplyKeyboardMarkup(
         keyboard=[
@@ -37,7 +39,7 @@ def main_menu(lang: str, level: str | None = None) -> ReplyKeyboardMarkup:
             [b("btn_tales"), b("btn_channel")],
             [b("btn_courses"), b("btn_prices")],
             [b("btn_faq"), b("btn_about")],
-            [b("btn_teacher"), b("btn_contact")],
+            [teacher, b("btn_contact")],
             [b("btn_human")],
             last,
         ],

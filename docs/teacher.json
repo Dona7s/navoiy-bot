@@ -1,0 +1,348 @@
+{
+ "form": "teacher",
+ "sections": [
+  {
+   "id": "person",
+   "fields": [
+    "full_name",
+    "phone",
+    "email",
+    "city"
+   ]
+  },
+  {
+   "id": "work",
+   "fields": [
+    "education",
+    "experience",
+    "languages"
+   ]
+  },
+  {
+   "id": "lessons",
+   "fields": [
+    "format",
+    "availability"
+   ]
+  },
+  {
+   "id": "about",
+   "fields": [
+    "about"
+   ]
+  }
+ ],
+ "fields": {
+  "full_name": {
+   "kind": "text",
+   "optional": false,
+   "other": false,
+   "label": {
+    "uz": "Ismingiz va familiyangiz?",
+    "ru": "Ваше имя и фамилия?",
+    "de": "Ihr Vor- und Nachname?"
+   },
+   "options": []
+  },
+  "phone": {
+   "kind": "phone",
+   "optional": false,
+   "other": false,
+   "label": {
+    "uz": "Telefon raqamingiz?",
+    "ru": "Ваш номер телефона?",
+    "de": "Ihre Telefonnummer?"
+   },
+   "options": []
+  },
+  "email": {
+   "kind": "email",
+   "optional": true,
+   "other": false,
+   "label": {
+    "uz": "Email manzilingiz?",
+    "ru": "Ваш email?",
+    "de": "Ihre E-Mail-Adresse?"
+   },
+   "options": []
+  },
+  "city": {
+   "kind": "choice",
+   "optional": false,
+   "other": true,
+   "label": {
+    "uz": "Qaysi shaharda yashaysiz?",
+    "ru": "В каком городе вы живёте?",
+    "de": "In welcher Stadt wohnen Sie?"
+   },
+   "options": [
+    {
+     "key": "Berlin",
+     "label": {
+      "uz": "Berlin",
+      "ru": "Берлин",
+      "de": "Berlin"
+     }
+    }
+   ]
+  },
+  "education": {
+   "kind": "text",
+   "optional": false,
+   "other": false,
+   "label": {
+    "uz": "Ma'lumotingiz va mutaxassisligingiz?",
+    "ru": "Ваше образование и специальность?",
+    "de": "Ihre Ausbildung und Fachrichtung?"
+   },
+   "options": []
+  },
+  "experience": {
+   "kind": "choice",
+   "optional": false,
+   "other": false,
+   "label": {
+    "uz": "Bolalar bilan ishlash / o'qituvchilik tajribangiz?",
+    "ru": "Ваш опыт преподавания / работы с детьми?",
+    "de": "Ihre Unterrichtserfahrung / Erfahrung mit Kindern?"
+   },
+   "options": [
+    {
+     "key": "0",
+     "label": {
+      "uz": "Tajribam yo'q",
+      "ru": "Нет опыта",
+      "de": "Keine Erfahrung"
+     }
+    },
+    {
+     "key": "1-3",
+     "label": {
+      "uz": "1–3 yil",
+      "ru": "1–3 года",
+      "de": "1–3 Jahre"
+     }
+    },
+    {
+     "key": "3-5",
+     "label": {
+      "uz": "3–5 yil",
+      "ru": "3–5 лет",
+      "de": "3–5 Jahre"
+     }
+    },
+    {
+     "key": "5+",
+     "label": {
+      "uz": "5 yildan ko'p",
+      "ru": "Более 5 лет",
+      "de": "Mehr als 5 Jahre"
+     }
+    }
+   ]
+  },
+  "languages": {
+   "kind": "text",
+   "optional": false,
+   "other": false,
+   "label": {
+    "uz": "Qaysi tillarni bilasiz?",
+    "ru": "Какими языками владеете?",
+    "de": "Welche Sprachen sprechen Sie?"
+   },
+   "options": []
+  },
+  "format": {
+   "kind": "choice",
+   "optional": false,
+   "other": false,
+   "label": {
+    "uz": "Qaysi formatda dars bera olasiz?",
+    "ru": "В каком формате можете преподавать?",
+    "de": "In welchem Format können Sie unterrichten?"
+   },
+   "options": [
+    {
+     "key": "offline",
+     "label": {
+      "uz": "🏫 Oflayn (Berlin)",
+      "ru": "🏫 Офлайн (Берлин)",
+      "de": "🏫 Vor Ort (Berlin)"
+     }
+    },
+    {
+     "key": "online",
+     "label": {
+      "uz": "💻 Onlayn",
+      "ru": "💻 Онлайн",
+      "de": "💻 Online"
+     }
+    },
+    {
+     "key": "both",
+     "label": {
+      "uz": "🔄 Farqi yo'q",
+      "ru": "🔄 Без разницы",
+      "de": "🔄 Egal"
+     }
+    }
+   ]
+  },
+  "availability": {
+   "kind": "text",
+   "optional": false,
+   "other": false,
+   "label": {
+    "uz": "Qaysi kun va vaqtlarda dars bera olasiz?",
+    "ru": "В какие дни и время вы можете преподавать?",
+    "de": "An welchen Tagen und Zeiten können Sie unterrichten?"
+   },
+   "options": []
+  },
+  "about": {
+   "kind": "text",
+   "optional": false,
+   "other": false,
+   "label": {
+    "uz": "O'zingiz haqingizda qisqacha va nima uchun biz bilan ishlashni xohlaysiz?",
+    "ru": "Коротко о себе и почему хотите работать с нами?",
+    "de": "Kurz über sich und warum Sie bei uns arbeiten möchten?"
+   },
+   "options": []
+  }
+ },
+ "ui": {
+  "uz": {
+   "kicker": "Alisher Navoiy nomidagi",
+   "title": "Ta'lim va madaniyat markazi",
+   "city": "Berlin",
+   "subtitle": "Biz bilan o'qituvchi bo'ling",
+   "sec_parent": "Ota-ona",
+   "sec_child": "Farzand",
+   "sec_lessons": "Darslar",
+   "sec_extra": "Qo'shimcha",
+   "other": "Boshqa…",
+   "other_ph": "O'zingiz yozing",
+   "optional": "ixtiyoriy",
+   "age_unit": "yosh",
+   "phone_ph": "+49 …",
+   "consent": "Ma'lumotlarim faqat men bilan bog'lanish va darslarni tashkil qilish uchun ishlatilishiga roziman (GDPR/DSGVO). O'chirishni istalgan vaqtda /privacy orqali so'rashim mumkin.",
+   "submit": "Yuborish",
+   "required": "Iltimos, to'ldiring",
+   "bad_phone": "Telefon raqami noto'g'ri",
+   "need_consent": "Rozilik belgisini qo'ying",
+   "outside": "Bu anketani bot ichidan oching: @NavoiZentrumBot",
+   "subtitle_home": "Germaniyadagi bolalar uchun o'zbek tili va madaniyati",
+   "home_form": "Anketa to'ldirish",
+   "home_form_sub": "Farzandingizni darslarga yozdiring",
+   "home_trial": "Bepul sinov darsi",
+   "home_trial_sub": "Vaqtni chatda tanlaysiz",
+   "home_quiz": "Daraja testi",
+   "home_quiz_sub": "2 daqiqa, chatda",
+   "home_about": "Biz haqimizda",
+   "home_courses": "Kurslar",
+   "home_prices": "Narxlar",
+   "home_faq": "Savol-javob",
+   "home_contact": "Aloqa",
+   "back": "← Orqaga",
+   "loading": "Yuklanmoqda…",
+   "load_err": "Ma'lumotni yuklab bo'lmadi. Internetni tekshirib, qayta oching.",
+   "addr": "Manzil",
+   "tel": "Telefon",
+   "mail": "Email",
+   "channel": "Telegram kanal",
+   "sec_person": "Shaxsiy ma'lumot",
+   "sec_work": "Ta'lim va tajriba",
+   "sec_about": "O'zingiz haqingizda",
+   "bad_email": "Email noto'g'ri"
+  },
+  "ru": {
+   "kicker": "Имени Алишера Навои",
+   "title": "Центр образования и культуры",
+   "city": "Берлин",
+   "subtitle": "Станьте педагогом нашего центра",
+   "sec_parent": "Родитель",
+   "sec_child": "Ребёнок",
+   "sec_lessons": "Занятия",
+   "sec_extra": "Дополнительно",
+   "other": "Другое…",
+   "other_ph": "Напишите сами",
+   "optional": "необязательно",
+   "age_unit": "лет",
+   "phone_ph": "+49 …",
+   "consent": "Я согласен(на), что мои данные используются только для связи со мной и организации занятий (GDPR/DSGVO). Удаление можно запросить в любой момент через /privacy.",
+   "submit": "Отправить",
+   "required": "Пожалуйста, заполните",
+   "bad_phone": "Неверный номер телефона",
+   "need_consent": "Отметьте согласие",
+   "outside": "Откройте анкету внутри бота: @NavoiZentrumBot",
+   "subtitle_home": "Узбекский язык и культура для детей в Германии",
+   "home_form": "Заполнить анкету",
+   "home_form_sub": "Запишите ребёнка на занятия",
+   "home_trial": "Бесплатный пробный урок",
+   "home_trial_sub": "Время выберете в чате",
+   "home_quiz": "Тест на уровень",
+   "home_quiz_sub": "2 минуты, в чате",
+   "home_about": "О нас",
+   "home_courses": "Курсы",
+   "home_prices": "Цены",
+   "home_faq": "Вопросы и ответы",
+   "home_contact": "Контакты",
+   "back": "← Назад",
+   "loading": "Загрузка…",
+   "load_err": "Не удалось загрузить данные. Проверьте интернет и откройте снова.",
+   "addr": "Адрес",
+   "tel": "Телефон",
+   "mail": "Email",
+   "channel": "Telegram-канал",
+   "sec_person": "Личные данные",
+   "sec_work": "Образование и опыт",
+   "sec_about": "О себе",
+   "bad_email": "Неверный email"
+  },
+  "de": {
+   "kicker": "Alisher Navoi",
+   "title": "Zentrum für Bildung und Kultur",
+   "city": "Berlin",
+   "subtitle": "Werden Sie Lehrkraft bei uns",
+   "sec_parent": "Eltern",
+   "sec_child": "Kind",
+   "sec_lessons": "Unterricht",
+   "sec_extra": "Sonstiges",
+   "other": "Andere…",
+   "other_ph": "Bitte eintragen",
+   "optional": "optional",
+   "age_unit": "Jahre",
+   "phone_ph": "+49 …",
+   "consent": "Ich bin einverstanden, dass meine Angaben nur zur Kontaktaufnahme und Kursorganisation verwendet werden (DSGVO). Die Löschung kann ich jederzeit über /privacy verlangen.",
+   "submit": "Absenden",
+   "required": "Bitte ausfüllen",
+   "bad_phone": "Ungültige Telefonnummer",
+   "need_consent": "Bitte Einwilligung bestätigen",
+   "outside": "Bitte im Bot öffnen: @NavoiZentrumBot",
+   "subtitle_home": "Usbekische Sprache und Kultur für Kinder in Deutschland",
+   "home_form": "Anmeldeformular",
+   "home_form_sub": "Melden Sie Ihr Kind zum Unterricht an",
+   "home_trial": "Kostenlose Probestunde",
+   "home_trial_sub": "Termin im Chat wählen",
+   "home_quiz": "Niveau-Test",
+   "home_quiz_sub": "2 Minuten, im Chat",
+   "home_about": "Über uns",
+   "home_courses": "Kurse",
+   "home_prices": "Preise",
+   "home_faq": "Fragen & Antworten",
+   "home_contact": "Kontakt",
+   "back": "← Zurück",
+   "loading": "Wird geladen…",
+   "load_err": "Daten konnten nicht geladen werden. Bitte Internet prüfen und erneut öffnen.",
+   "addr": "Adresse",
+   "tel": "Telefon",
+   "mail": "E-Mail",
+   "channel": "Telegram-Kanal",
+   "sec_person": "Persönliche Angaben",
+   "sec_work": "Ausbildung und Erfahrung",
+   "sec_about": "Über Sie",
+   "bad_email": "Ungültige E-Mail-Adresse"
+  }
+ }
+}

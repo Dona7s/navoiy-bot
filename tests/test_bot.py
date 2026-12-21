@@ -378,22 +378,29 @@ WEBAPP_PAYLOAD = ('{"v":1,"form":"parent","lang":"uz","consent":true,"answers":{
                   '"child_age":{"text":"8"},"nationality":{"opt":"other","text":"Qozoq"},"uz_level":{"opt":"intermediate"},'
                   '"format":{"opt":"offline"},"time":{"text":"Juma"},"comment":{"text":"Salom"}}}')
 
+TEACHER_PAYLOAD = ('{"v":1,"form":"teacher","lang":"ru","consent":true,"answers":{"full_name":{"text":"Malika R"},'
+                   '"phone":{"text":"+49 160 7654321"},"city":{"opt":"Berlin"},"education":{"text":"TDPU"},'
+                   '"experience":{"opt":"3-5"},"languages":{"text":"uz, ru, de B2"},"format":{"opt":"online"},'
+                   '"availability":{"text":"Sa"},"about":{"text":"Люблю детей"}}}')
+
 
 def test_webapp_form_json_is_up_to_date():
     import importlib.util
     spec = importlib.util.spec_from_file_location("build_webapp", ROOT / "tools" / "build_webapp.py")
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
-    assert (ROOT / "docs" / "form.json").read_text(encoding="utf-8") == mod.render(), \
+    assert (ROOT / "docs" / "form.json").read_text(encoding="utf-8") == mod.render("parent"), \
         "docs/form.json eskirgan: python tools/build_webapp.py"
+    assert (ROOT / "docs" / "teacher.json").read_text(encoding="utf-8") == mod.render("teacher"), \
+        "docs/teacher.json eskirgan: python tools/build_webapp.py"
     assert 'name="navoiy-webapp"' in (ROOT / "docs" / "index.html").read_text(encoding="utf-8")
 
 
 def test_webapp_parse():
     import json
     from bot import webapp
-    answers, lang = webapp.parse(WEBAPP_PAYLOAD)
-    assert lang == "uz"
+    answers, lang, form = webapp.parse(WEBAPP_PAYLOAD)
+    assert lang == "uz" and form == "parent"
     assert answers["city"] == {"text": "Berlin", "opt": "Berlin"}
     assert answers["nationality"] == {"text": "Qozoq", "opt": "other"}
     assert answers["uz_level"]["opt"] == "intermediate" and answers["time"] == {"text": "Juma"}
@@ -408,6 +415,11 @@ def test_webapp_parse():
     del bad["answers"]["child_name"]
     assert webapp.parse(json.dumps(bad))[0] is None
     assert webapp.parse("not json")[0] is None
+    teacher, lang, form = webapp.parse(TEACHER_PAYLOAD)
+    assert form == "teacher" and lang == "ru" and teacher["experience"]["opt"] == "3-5" and "email" not in teacher
+    bad = json.loads(TEACHER_PAYLOAD)
+    bad["answers"]["email"] = {"text": "yo'q"}
+    assert webapp.parse(json.dumps(bad))[0] is None
 
 
 def test_webapp_enroll_flow():
@@ -531,4 +543,31 @@ def test_leftover_menu_and_cancel_buttons_return_to_menu():
         await h.send("🧩 Darajani aniqlash testi")
         await h.send("❌ Bekor qilish")            # ism o'rniga bekor qilish
         assert "boshladik" not in h.last()
+    run(go())
+
+
+def test_teacher_webapp_flow_asks_cv_then_sends():
+    from aiogram.types import WebAppData
+    from bot import webapp
+
+    async def go():
+        h = Harness()
+        h.prefs.set_lang(h.user.id, "ru")
+        webapp.state.update(url="https://example.github.io/navoiy-bot/", ok=True)
+        try:
+            await h.send("/menu")
+            kbd = [m for m in h.session.sent if isinstance(m, SendMessage)][-1].reply_markup.keyboard
+            btn = next(b for row in kbd for b in row if b.text == "👩‍🏫 Стать педагогом")
+            assert btn.web_app.url.endswith("?lang=ru&view=form&form=teacher")
+            await h.send(web_app_data=WebAppData(data=TEACHER_PAYLOAD, button_text="x"))
+            texts = h.session.texts(h.user.id)
+            assert "Анкета получена" in texts[-2] and "резюме" in texts[-1]   # email so'ralmadi, faqat CV
+            await h.send("⏭ Пропустить")
+            assert "Malika R" in h.last()                                      # tekshirish uchun xulosa
+            await h.send("✅ Отправить")
+            admin = h.session.texts(ADMIN_CHAT)[-1]
+            assert "Yangi pedagog arizasi" in admin and "Malika R" in admin and "TDPU" in admin
+            assert "Malika R" in (h.tmp / "Pedagoglar.csv").read_text(encoding="utf-8-sig")
+        finally:
+            webapp.state.update(url="", ok=False)
     run(go())

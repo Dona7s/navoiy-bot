@@ -293,6 +293,19 @@ T: dict[str, dict[str, str]] = {
               "✨ Unten „📝 Kind anmelden“ — ein schönes Formular öffnet sich.\n"
               "💬 Oder hier im Chat, Frage für Frage 👇",
     },
+    "teacher_webapp_hint": {
+        "uz": "👩‍🏫 Pedagog arizasini pastdagi «👩‍🏫 Pedagog bo'lish» tugmasi orqali chiroyli formada to'ldiring.\n"
+              "💬 Yoki shu yerda, chatda savol-javob tarzida 👇",
+        "ru": "👩‍🏫 Заполните заявку педагога в удобной форме — кнопка «👩‍🏫 Стать педагогом» внизу.\n"
+              "💬 Или прямо здесь, в чате 👇",
+        "de": "👩‍🏫 Füllen Sie die Bewerbung im Formular aus — Button „👩‍🏫 Lehrkraft werden“ unten.\n"
+              "💬 Oder hier im Chat 👇",
+    },
+    "teacher_webapp_cv": {
+        "uz": "✅ Anketangiz qabul qilindi! Oxirgi qadam: CV (rezyume) bo'lsa, shu yerga fayl qilib yuboring.",
+        "ru": "✅ Анкета получена! Последний шаг: если есть резюме, отправьте его сюда файлом.",
+        "de": "✅ Formular erhalten! Letzter Schritt: Wenn Sie einen Lebenslauf haben, senden Sie ihn hier als Datei.",
+    },
     "btn_enroll_chat": {"uz": "💬 Chatda yozdirish", "ru": "💬 Запись в чате", "de": "💬 Im Chat anmelden"},
     "btn_chat_form": {"uz": "💬 Chatda to'ldirish", "ru": "💬 Заполнить в чате", "de": "💬 Im Chat ausfüllen"},
     "webapp_bad": {

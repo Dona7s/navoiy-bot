@@ -12,7 +12,7 @@ from ..common import user_lang
 from ..content import Content
 from ..storage import UserPrefs
 from ..texts import LANGS, all_variants, t
-from .form import offer_enroll, start_form
+from .form import offer_enroll, offer_teacher, start_form
 from .quiz import quiz_intro
 from .tales import show_tales
 from .trial import show_slots
@@ -66,7 +66,7 @@ async def cmd_start(message: Message, command: CommandObject, state: FSMContext,
         await offer_enroll(message, state, lang)
         return
     if payload == "teacher" and prefs.get_lang(message.from_user.id):
-        await start_form(message, state, "teacher", lang)
+        await offer_teacher(message, state, lang)
         return
     if payload in ("enroll", "teacher"):
         await state.update_data(pending=payload)
@@ -114,7 +114,7 @@ async def set_lang(cb: CallbackQuery, state: FSMContext, prefs: UserPrefs, conte
     elif pending == "test":
         await quiz_intro(cb.message, state, prefs, lang)
     elif pending:
-        await start_form(cb.message, state, "teacher", lang)
+        await offer_teacher(cb.message, state, lang)
 
 
 @router.message(F.text.in_(all_variants("btn_about")))

@@ -1,4 +1,4 @@
-"""Mini ilova (Web App) uchun docs/form.json faylini bot/forms.py dan yaratadi.
+"""Mini ilova (Web App) uchun docs/form.json (ota-ona) va docs/teacher.json (pedagog) fayllarini bot/forms.py dan yaratadi.
 
 Anketa savollari o'zgarsa, qayta ishga tushiring:  python tools/build_webapp.py
 (Test ham docs/form.json eskirgan bo'lsa ogohlantiradi.)
@@ -11,18 +11,40 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from bot.forms import PARENT_FORM  # noqa: E402
+from bot.forms import FORMS  # noqa: E402
 from bot.texts import LANGS  # noqa: E402
 
 OUT = ROOT / "docs" / "form.json"
+OUT_TEACHER = ROOT / "docs" / "teacher.json"
 
 # Anketa bo'limlari (qaysi savol qaysi bo'limda)
-SECTIONS = [
-    ("parent", ["parent_name", "phone", "city"]),
-    ("child", ["child_name", "child_age", "nationality", "uz_level"]),
-    ("lessons", ["format", "time"]),
-    ("extra", ["source", "comment"]),
-]
+SECTIONS = {
+    "parent": [
+        ("parent", ["parent_name", "phone", "city"]),
+        ("child", ["child_name", "child_age", "nationality", "uz_level"]),
+        ("lessons", ["format", "time"]),
+        ("extra", ["source", "comment"]),
+    ],
+    "teacher": [
+        ("person", ["full_name", "phone", "email", "city"]),
+        ("work", ["education", "experience", "languages"]),
+        ("lessons", ["format", "availability"]),
+        ("about", ["about"]),
+    ],
+}
+# Mini ilovada bo'lmaydigan savollar (fayl yuborish — anketa yuborilgach chatda so'raladi)
+CHAT_ONLY = {"cv"}
+
+# Pedagog anketasi uchun sarlavha va bo'lim nomlari
+UI_TEACHER = {
+    "uz": {"subtitle": "Biz bilan o'qituvchi bo'ling", "sec_person": "Shaxsiy ma'lumot", "sec_work": "Ta'lim va tajriba",
+           "sec_lessons": "Darslar", "sec_about": "O'zingiz haqingizda", "bad_email": "Email noto'g'ri"},
+    "ru": {"subtitle": "Станьте педагогом нашего центра", "sec_person": "Личные данные", "sec_work": "Образование и опыт",
+           "sec_lessons": "Занятия", "sec_about": "О себе", "bad_email": "Неверный email"},
+    "de": {"subtitle": "Werden Sie Lehrkraft bei uns", "sec_person": "Persönliche Angaben",
+           "sec_work": "Ausbildung und Erfahrung", "sec_lessons": "Unterricht", "sec_about": "Über Sie",
+           "bad_email": "Ungültige E-Mail-Adresse"},
+}
 
 UI = {
     "uz": {
@@ -132,27 +154,30 @@ for _lang, _extra in UI_EXTRA.items():
     UI[_lang].update(_extra)
 
 
-def build() -> dict:
-    steps = {s.key: s for s in PARENT_FORM}
+def build(form: str = "parent") -> dict:
+    steps = [s for s in FORMS[form] if s.key not in CHAT_ONLY]
     fields = {}
-    for s in PARENT_FORM:
+    for s in steps:
         fields[s.key] = {
             "kind": s.kind, "optional": s.optional, "other": s.other,
             "label": {lang: clean(s.q[lang]) for lang in LANGS},
             "options": [{"key": k, "label": labels} for k, labels in s.options],
         }
-    placed = [k for _, keys in SECTIONS for k in keys]
-    missing = [k for k in steps if k not in placed]
+    placed = [k for _, keys in SECTIONS[form] for k in keys]
+    missing = [s.key for s in steps if s.key not in placed]
     if missing:
         raise SystemExit(f"SECTIONS ga qo'shilmagan savollar: {missing}")
-    return {"sections": [{"id": sid, "fields": keys} for sid, keys in SECTIONS], "fields": fields, "ui": UI}
+    ui = UI if form == "parent" else {lang: {**UI[lang], **UI_TEACHER[lang]} for lang in UI}
+    return {"form": form, "sections": [{"id": sid, "fields": keys} for sid, keys in SECTIONS[form]],
+            "fields": fields, "ui": ui}
 
 
-def render() -> str:
-    return json.dumps(build(), ensure_ascii=False, indent=1) + "\n"
+def render(form: str = "parent") -> str:
+    return json.dumps(build(form), ensure_ascii=False, indent=1) + "\n"
 
 
 if __name__ == "__main__":
     OUT.parent.mkdir(exist_ok=True)
-    OUT.write_text(render(), encoding="utf-8")
-    print("yozildi:", OUT)
+    OUT.write_text(render("parent"), encoding="utf-8")
+    OUT_TEACHER.write_text(render("teacher"), encoding="utf-8")
+    print("yozildi:", OUT, OUT_TEACHER)

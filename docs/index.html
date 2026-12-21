@@ -167,7 +167,7 @@
   .field { margin-bottom: 16px; }
   .field > label, .field > .q { display: block; font-weight: 600; font-size: 14px; margin-bottom: 8px; color: var(--ink); }
   .opt { font-weight: 400; color: var(--muted); font-size: 12px; margin-left: 4px; }
-  input[type=text], input[type=tel], textarea {
+  input[type=text], input[type=tel], input[type=email], textarea {
     width: 100%; font: 500 16px Montserrat, sans-serif; color: var(--ink); background: var(--input);
     border: 1.5px solid var(--line); border-radius: 12px; padding: 12px 14px; outline: none; transition: border-color .15s, box-shadow .15s;
   }
@@ -265,7 +265,8 @@
   const values = {};       // key -> {opt?, text}
   let data;
   let content = null, contentErr = false;   // content.yaml (bot bilan bir xil ma'lumot)
-  const formOnly = params.get("view") === "form";   // bot "faqat anketa" rejimida ochsa — bosh sahifasiz
+  const formName = params.get("form") === "teacher" ? "teacher" : "parent";   // ota-ona yoki pedagog anketasi
+  const formOnly = params.get("view") === "form" || formName === "teacher";   // bosh sahifasiz, faqat anketa
   let view = (formOnly || params.get("level")) ? "form" : "home";
   const CONTENT_URL = "https://raw.githubusercontent.com/Dona7s/navoiy-bot/main/content.yaml";
 
@@ -276,7 +277,7 @@
     tg.ready(); tg.expand();
     try { const bg = getComputedStyle(document.body).getPropertyValue("--ivory").trim(); tg.setHeaderColor(bg); tg.setBackgroundColor(bg); } catch (e) {}
     const u = tg.initDataUnsafe && tg.initDataUnsafe.user;
-    if (u) values.parent_name = { text: [u.first_name, u.last_name].filter(Boolean).join(" ") };
+    if (u) values[formName === "teacher" ? "full_name" : "parent_name"] = { text: [u.first_name, u.last_name].filter(Boolean).join(" ") };
   }
   const level = params.get("level");
   if (level) values.uz_level = { opt: level };
@@ -341,10 +342,12 @@
       for (let a = 6; a <= 15; a++) ages.push({ key: String(a), label: { uz: String(a), ru: String(a), de: String(a) } });
       body = chips(key, f, ages);
     } else {
-      const attrs = { "data-text": key, maxlength: key === "comment" ? "500" : "120" };
+      const long = key === "comment" || key === "about";   // ko'p qatorli matn
+      const attrs = { "data-text": key, maxlength: long ? "600" : "120" };
       if (f.kind === "phone") Object.assign(attrs, { type: "tel", inputmode: "tel", autocomplete: "tel", placeholder: ui.phone_ph });
-      else Object.assign(attrs, { type: "text", autocomplete: key === "parent_name" ? "name" : "off" });
-      const inp = el(key === "comment" ? "textarea" : "input", attrs);
+      else if (f.kind === "email") Object.assign(attrs, { type: "email", inputmode: "email", autocomplete: "email", placeholder: "name@example.com" });
+      else Object.assign(attrs, { type: "text", autocomplete: (key === "parent_name" || key === "full_name") ? "name" : "off" });
+      const inp = el(long ? "textarea" : "input", attrs);
       inp.value = (values[key] && values[key].text) || "";
       inp.addEventListener("input", () => inp.closest(".field").classList.remove("bad"));
       body = [inp];
@@ -469,6 +472,7 @@
         const text = (v.text || "").trim();
         if (text) {
           if (f.kind === "phone" && !/^\+?[\d\s\-()/]{7,20}$/.test(text)) err = ui.bad_phone;
+          else if (f.kind === "email" && !/^[^@\s]+@[^@\s]+\.[a-zA-Z]{2,}$/.test(text)) err = ui.bad_email;
           else ans = { text };
         }
       }
@@ -488,7 +492,7 @@
       if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("error");
       return null;
     }
-    return { v: 1, form: "parent", lang, consent: true, answers: out };
+    return { v: 1, form: formName, lang, consent: true, answers: out };
   }
 
   document.getElementById("form").addEventListener("submit", (e) => {
@@ -498,7 +502,7 @@
   });
 
   if (tg && tg.BackButton) tg.BackButton.onClick(() => go("home"));
-  fetch("form.json", { cache: "no-cache" }).then(r => r.json()).then(d => { data = d; render(); });
+  fetch(formName === "teacher" ? "teacher.json" : "form.json", { cache: "no-cache" }).then(r => r.json()).then(d => { data = d; render(); });
   fetch(CONTENT_URL, { cache: "no-cache" }).then(r => { if (!r.ok) throw 0; return r.text(); })
     .then(t => { content = window.jsyaml.load(t); })
     .catch(() => { contentErr = true; })

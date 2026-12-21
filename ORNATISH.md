@@ -185,7 +185,7 @@ Barcha savol va javoblar Google Sheets'dagi **"Savollar"** varag'ida saqlanadi. 
 
 ## Mini ilova: chiroyli anketa (bir marta yoqiladi)
 
-Bot avvalgidek chat ko'rinishida ochiladi. **«📝 Farzandimni yozdirish»** tugmasi bot ichida chiroyli anketa sahifasini (mini ilova) ochadi (3 tilda, Navoiy portreti bilan). Menyuning pastki qatoridagi «💬 Chatda yozdirish» tugmasi esa chatdagi oddiy savol-javob anketasini boshlaydi. Sahifa bepul **GitHub Pages** orqali ishlaydi. Uni bir marta yoqish kerak:
+Bot avvalgidek chat ko'rinishida ochiladi. **«📝 Farzandimni yozdirish»** tugmasi bot ichida chiroyli anketa sahifasini (mini ilova) ochadi (3 tilda, Navoiy portreti bilan). Menyuning pastki qatoridagi «💬 Chatda yozdirish» tugmasi esa chatdagi oddiy savol-javob anketasini boshlaydi. **«👩‍🏫 Pedagog bo'lish»** tugmasi ham pedagog arizasini mini ilovada ochadi; CV faylini bot yuborilgandan keyin chatda so'raydi (chatdagi ariza: /teacher). Sahifa bepul **GitHub Pages** orqali ishlaydi. Uni bir marta yoqish kerak:
 
 1. GitHub'da `navoiy-bot` repo'sini oching va yuqoridagi **Settings** (⚙️ Sozlamalar) bo'limiga kiring.
 2. Chap menyudan **Pages** ni tanlang.

@@ -53,6 +53,23 @@ async def offer_enroll(message: Message, state: FSMContext, lang: str, level: st
         InlineKeyboardButton(text=t("btn_chat_form", lang), callback_data=f"form:chat:{level or ''}")]]))
 
 
+async def offer_teacher(message: Message, state: FSMContext, lang: str) -> None:
+    """Pedagog anketasi: mini ilova ishlasa — menyudagi tugmaga yo'naltiradi, aks holda chat-anketa."""
+    if not webapp.enabled():
+        await start_form(message, state, "teacher", lang)
+        return
+    await state.clear()
+    await message.answer("👇", reply_markup=kb.main_menu(lang))
+    await message.answer(t("teacher_webapp_hint", lang), reply_markup=InlineKeyboardMarkup(inline_keyboard=[[
+        InlineKeyboardButton(text=t("btn_chat_form", lang), callback_data="form:teacher")]]))
+
+
+@router.callback_query(F.data == "form:teacher")
+async def chat_teacher_form(cb: CallbackQuery, state: FSMContext, prefs: UserPrefs) -> None:
+    await cb.answer()
+    await start_form(cb.message, state, "teacher", user_lang(cb.from_user, prefs))
+
+
 @router.callback_query(F.data.startswith("form:chat:"))
 async def chat_form(cb: CallbackQuery, state: FSMContext, prefs: UserPrefs) -> None:
     await cb.answer()

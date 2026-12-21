@@ -8,11 +8,12 @@ import json
 import logging
 import re
 
-from .forms import PARENT_FORM
+from .forms import FORMS
 
 log = logging.getLogger(__name__)
 MARKER = 'name="navoiy-webapp"'
 PHONE_RE = re.compile(r"^\+?[\d\s\-()/]{7,20}$")
+EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[a-zA-Z]{2,}$")
 
 state = {"url": "", "ok": False, "mode": "full"}  # mode: full (bosh sahifa) | form (faqat anketa)
 
@@ -21,8 +22,10 @@ def enabled() -> bool:
     return state["ok"] and bool(state["url"])
 
 
-def url_for(lang: str, level: str | None = None) -> str:
+def url_for(lang: str, level: str | None = None, form: str = "parent") -> str:
     url = f"{state['url'].rstrip('/')}/?lang={lang}"
+    if form == "teacher":
+        return url + "&view=form&form=teacher"
     if state.get("mode") == "form":
         url += "&view=form"
     return f"{url}&level={level}" if level else url
@@ -54,23 +57,29 @@ async def watch(url: str, every: int = 300) -> None:
         await asyncio.sleep(every)
 
 
-def parse(raw: str) -> tuple[dict | None, str]:
-    """Mini ilovadan kelgan ma'lumotni tekshiradi. (answers, til) yoki (None, til) qaytaradi."""
+def parse(raw: str) -> tuple[dict | None, str, str]:
+    """Mini ilovadan kelgan ma'lumotni tekshiradi. (answers, til, anketa) yoki (None, til, anketa) qaytaradi.
+    Fayl savollari (CV) mini ilovada yo'q — ular keyin chatda so'raladi."""
     try:
         data = json.loads(raw)
     except (json.JSONDecodeError, TypeError):
-        return None, "uz"
+        return None, "uz", "parent"
+    if not isinstance(data, dict):
+        return None, "uz", "parent"
     lang = data.get("lang") if data.get("lang") in ("uz", "ru", "de") else "uz"
-    if data.get("form") != "parent" or data.get("consent") is not True or not isinstance(data.get("answers"), dict):
-        return None, lang
+    form = data.get("form") if data.get("form") in FORMS else "parent"
+    if data.get("form") not in FORMS or data.get("consent") is not True or not isinstance(data.get("answers"), dict):
+        return None, lang, form
     raw_answers = data["answers"]
     answers: dict = {}
-    for step in PARENT_FORM:
+    for step in FORMS[form]:
+        if step.kind == "file":
+            continue
         a = raw_answers.get(step.key)
         if not isinstance(a, dict):
             if step.optional:
                 continue
-            return None, lang
+            return None, lang, form
         text = str(a.get("text") or "").strip()[:1000]
         opt = a.get("opt")
         if step.kind == "choice":
@@ -81,17 +90,22 @@ def parse(raw: str) -> tuple[dict | None, str]:
             elif step.other and text and not opt:
                 answers[step.key] = {"text": text}
             elif not step.optional:
-                return None, lang
+                return None, lang, form
         elif step.kind == "age":
             if not (text.isdigit() and 2 <= int(text) <= 20):
-                return None, lang
+                return None, lang, form
             answers[step.key] = {"text": text}
+        elif step.kind == "email":
+            if text and EMAIL_RE.match(text):
+                answers[step.key] = {"text": text}
+            elif text or not step.optional:
+                return None, lang, form
         elif step.kind == "phone":
             if not (PHONE_RE.match(text) and sum(c.isdigit() for c in text) >= 7):
-                return None, lang
+                return None, lang, form
             answers[step.key] = {"text": text}
         elif text:
             answers[step.key] = {"text": text}
         elif not step.optional:
-            return None, lang
-    return answers, lang
+            return None, lang, form
+    return answers, lang, form
