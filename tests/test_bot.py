@@ -511,3 +511,18 @@ def test_tales_admin_upload_and_listen():
         await h.send(voice=voice, caption="#ertak Begona", from_user=stranger)
         assert "Begona" not in (h.tmp / "tales.json").read_text(encoding="utf-8")
     run(go())
+
+
+def test_leftover_menu_and_cancel_buttons_return_to_menu():
+    async def go():
+        h = Harness()
+        h.prefs.set_lang(h.user.id, "uz")
+        for text in ("⬅️ Menyu", "❌ Bekor qilish"):
+            await h.send(text)
+            last = [m for m in h.session.sent if isinstance(m, SendMessage)][-1]
+            assert "administratorimiz" not in last.text and last.reply_markup.keyboard
+        assert not (h.tmp / "Savollar.csv").exists()
+        await h.send("🧩 Darajani aniqlash testi")
+        await h.send("❌ Bekor qilish")            # ism o'rniga bekor qilish
+        assert "boshladik" not in h.last()
+    run(go())

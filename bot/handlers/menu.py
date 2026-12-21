@@ -82,6 +82,13 @@ async def cmd_menu(message: Message, state: FSMContext, prefs: UserPrefs, conten
     await show_menu(message, user_lang(message.from_user, prefs), content, greet=False)
 
 
+@router.message(F.text.in_(all_variants("btn_back_menu") | all_variants("btn_cancel")))
+async def back_to_menu(message: Message, state: FSMContext, prefs: UserPrefs, content: Content) -> None:
+    """Eski "⬅️ Menyu" / "❌ Bekor qilish" tugmalari ekranda qolib ketgan bo'lsa ham — menyuga qaytaramiz."""
+    await state.clear()
+    await show_menu(message, user_lang(message.from_user, prefs), content, greet=False)
+
+
 @router.message(Command("lang"))
 @router.message(F.text.in_(all_variants("btn_lang")))
 async def ask_lang(message: Message, prefs: UserPrefs) -> None:

@@ -71,7 +71,8 @@ async def quiz_intro(message: Message, state: FSMContext, prefs: UserPrefs, lang
 
 
 _MENU_KEYS = ("btn_enroll", "btn_trial", "btn_quiz", "btn_courses", "btn_prices", "btn_faq", "btn_about",
-              "btn_teacher", "btn_contact", "btn_channel", "btn_human", "btn_lang", "btn_app", "btn_tales")
+              "btn_teacher", "btn_contact", "btn_channel", "btn_human", "btn_lang", "btn_app", "btn_tales",
+              "btn_cancel", "btn_back_menu", "btn_skip")
 
 
 def menu_texts() -> set[str]:

@@ -10,6 +10,7 @@ from aiogram.fsm.context import FSMContext
 from aiogram.fsm.state import State, StatesGroup
 from aiogram.types import CallbackQuery, InlineKeyboardButton, InlineKeyboardMarkup, Message
 
+from .. import keyboards as kb
 from ..common import user_lang
 from ..config import Config
 from ..storage import UserPrefs
@@ -111,11 +112,13 @@ def _media(message: Message) -> dict:
     return {"file_id": m.file_id, "media": "voice" if message.voice else "audio", "duration": m.duration or 0}
 
 
-async def _attach(message: Message, tales: Tales, name: str, media: dict, who: str) -> None:
+async def _attach(message: Message, tales: Tales, name: str, media: dict, who: str, lang: str = "uz") -> None:
     tale, new = tales.attach(name, media["file_id"], media["media"], media["duration"], who)
     note = "yangi ertak sifatida qo'shildi" if new else "ovozi qo'shildi"
+    # shaxsiy chatda asosiy menyuni qaytaramiz (eski tugmalar ekranda qolib ketmasin)
+    markup = kb.main_menu(lang) if message.chat.type == "private" else None
     await message.answer(f"✅ «{esc(tale.title('uz'))}» {note}. Ota-onalar botdagi «🎧 Ertaklar» "
-                         f"bo'limida tinglaydi.\nRo'yxat: /ertaklar")
+                         f"bo'limida tinglaydi.\nRo'yxat: /ertaklar", reply_markup=markup)
 
 
 @router.message(F.audio | F.voice, F.caption.regexp(r"(?i)^\s*#ertak\b"))
@@ -147,7 +150,7 @@ async def admin_media(message: Message, state: FSMContext, bot: Bot, config: Con
 
 
 @router.callback_query(F.data.startswith("tla:"))
-async def admin_pick(cb: CallbackQuery, state: FSMContext, tales: Tales) -> None:
+async def admin_pick(cb: CallbackQuery, state: FSMContext, prefs: UserPrefs, tales: Tales) -> None:
     media = (await state.get_data()).get("tale_media")
     tale = tales.get(cb.data[4:])
     if not media or tale is None:
@@ -159,16 +162,17 @@ async def admin_pick(cb: CallbackQuery, state: FSMContext, tales: Tales) -> None
         await cb.message.edit_reply_markup(reply_markup=None)
     except Exception:
         pass
-    await _attach(cb.message, tales, tale.id, media, cb.from_user.full_name)
+    await _attach(cb.message, tales, tale.id, media, cb.from_user.full_name, user_lang(cb.from_user, prefs))
 
 
 @router.message(TaleSG.naming, F.chat.type == "private", F.text, ~F.text.startswith("/"))
-async def admin_name(message: Message, state: FSMContext, tales: Tales) -> None:
+async def admin_name(message: Message, state: FSMContext, prefs: UserPrefs, tales: Tales) -> None:
     media = (await state.get_data()).get("tale_media")
     await state.clear()
     if not media or message.text in menu_texts():
         raise SkipHandler()
-    await _attach(message, tales, message.text.strip()[:60], media, message.from_user.full_name)
+    await _attach(message, tales, message.text.strip()[:60], media, message.from_user.full_name,
+                  user_lang(message.from_user, prefs))
 
 
 @router.message(Command("ertaklar"))
